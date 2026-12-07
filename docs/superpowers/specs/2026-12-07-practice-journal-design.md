@@ -1,7 +1,7 @@
 # 功课本 (practice-journal): design spec
 
 - **Date:** 2026-12-07
-- **Status:** approved in brainstorming, awaiting written-spec review
+- **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
 - **Repo:** `~/personal/practice-journal`
@@ -70,7 +70,7 @@ A personal tool for tracking daily foundation homework (功课) in recitation an
 - Goals are shown **grouped by type**, in the order they were added. There's no manual reordering.
 - **A new goal counts from the day it's added.** This can take away today's lotus until the new goal is met too.
 - **Changing a target takes effect from today.** Past days keep the target they had at the time.
-- **Deleting a goal** removes it from today onwards and from the 功课 list. Past days still show it with its records, and a deleted goal can't be restored.
+- **Deleting a goal** removes it from the 功课 list. If today has any count for it (complete or partial), it stays on today and goes from tomorrow; otherwise it goes from today. Past days still show it with its records, and a deleted goal can't be restored.
 
 ### 3.2 Recording progress
 
@@ -117,8 +117,8 @@ All times below are adjustable in 设置.
 
 | What | When | Content and action |
 |---|---|---|
-| Reminder | 08:00, then every 4 h, last at 20:00, **only while today isn't complete** | 今日功课还未完成（已完成 x/y）. Opens today's day screen. |
-| Catch-up | The 08:00 reminder the next morning, if any missed day still has no reason | Adds 有 N 天未记录原因. Opens the catch-up sheet. |
+| Reminder | The first reminder time (08:00), then every interval (4 h) until before midnight, **only while today isn't complete** | 今日功课还未完成（已完成 x/y）. Opens today's day screen. |
+| Catch-up | The first reminder the next morning, if any missed day still has no reason | Adds 有 N 天未记录原因. Opens the catch-up sheet. |
 | Weekly report | Sunday 22:00 | 本周 x/7 天圆满. Opens the current week's detail page. |
 
 - Completing the day cancels its remaining reminders.
@@ -200,7 +200,7 @@ All times below are adjustable in 设置.
 
 ### 4.5 设置 (Settings)
 
-- First reminder time (08:00), interval (4 h) and last reminder time (20:00)
+- First reminder time (08:00) and interval in hours (4 h). Reminders repeat at that interval until before midnight.
 - Weekly report time (Sunday, 22:00)
 - 原因管理 (manage reasons): add, rename, remove (hide)
 - 语言 (language): the per-app language. Only Mandarin in v1, but the option is built.
@@ -327,7 +327,7 @@ This follows the `self-serve-pipeline` pattern of one text file per feature, ada
 
 | Table | Columns | Notes |
 |---|---|---|
-| `goal` | `id`, `practiceType`, `name`, `startDate`, `deletedDate?` | A non-null `deletedDate` means the goal is deleted from that date on. |
+| `goal` | `id`, `practiceType`, `name`, `startDate`, `deletedDate?` | A non-null `deletedDate` means the goal is deleted from that date on. Deleting sets it to tomorrow if today's count is above 0, otherwise to today. |
 | `goal_target` | `goalId`, `target`, `effectiveFrom` | Target history. The target on date d is the latest row with `effectiveFrom ≤ d`. |
 | `goal_tracked` | `goalId`, `date`, `count` | One row per goal per day, created on first entry. |
 | `reason` | `id`, `label`, `hidden` | The editable list. `hidden` removes it from the picker. |
@@ -339,7 +339,6 @@ This follows the `self-serve-pipeline` pattern of one text file per feature, ada
 |---|---|
 | `firstReminder` | 08:00 |
 | `reminderIntervalHours` | 4 |
-| `lastReminder` | 20:00 |
 | `weeklyReportTime` | 22:00 |
 | `seededDefaults` | flag |
 | `lastWisdomIndex` | optional, to avoid showing the same quote twice in a row |

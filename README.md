@@ -6,7 +6,7 @@
 - **Logging:** log counts each day. Each goal has a number box and a checkbox, kept in step.
 - **Calendar:** a 🪷 lotus marks every day on which all goals were met. The calendar also shows lunar dates, with 初一, 十五 and special dates highlighted.
 - **Missed days:** the app asks why. Pick one or more reasons, plus an optional note.
-- **Reminders:** at 08:00, 12:00, 16:00 and 20:00, until the day's goals are done.
+- **Reminders:** from 08:00, every 4 hours until before midnight (both adjustable), until the day's goals are done.
 - **Weekly report:** every Sunday at 22:00, with lotus days out of 7, the reasons for missed days, and your streak.
 - **Words of wisdom:** a random quote (卢台长开示) each time you open the app.
 

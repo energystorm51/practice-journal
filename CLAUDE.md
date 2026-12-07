@@ -58,12 +58,12 @@ frontend/…/ui/     theme/, components/, calendar/, day/, weekly/, goals/, sett
 - **Lotus** means every goal due that day has `count ≥ target`. Ticking a goal sets the count to the target, and unticking asks for the real count.
 - **Every goal applies every day.** A goal is due on date d if `startDate ≤ d < deletedDate`.
 - **A new goal, or a changed target, takes effect from today.** Past days keep their target through `goal_target` history.
-- **Deleting a goal** keeps its past records. Deleted goals can't be restored.
+- **Deleting a goal** sets `deletedDate` to tomorrow if today's count for it is above 0 (complete or partial), so today keeps it; otherwise to today. Past records are kept. Deleted goals can't be restored.
 - **Any past day can be edited.**
 - **Streak:** the consecutive lotus days back from yesterday, plus today if it's already a lotus.
 - **Weeks run Monday to Sunday.** The day ends at 00:00.
 - **Reasons** are stored per day as `{reasonId, label}` label snapshots. The weekly report groups by the stored label, so a renamed reason counts as a separate cause. A hidden reason disappears from the picker only. A missed day that becomes a lotus keeps its reasons, but they're hidden.
-- **Reminders:** first, last and interval times come from settings (default 08:00, every 4 h, last at 20:00), and are sent only while today is incomplete. Re-arm the alarms after a reboot, an app update and any settings change.
+- **Reminders:** the first time and the interval in hours come from settings (default 08:00, every 4 h). They repeat until before midnight, and only while today is incomplete. The catch-up prompt rides on the first reminder. Re-arm the alarms after a reboot, an app update and any settings change.
 
 ## Testing
 
