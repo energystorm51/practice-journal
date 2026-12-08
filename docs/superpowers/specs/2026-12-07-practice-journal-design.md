@@ -156,7 +156,7 @@ All times below are adjustable in 设置.
 **Bottom tabs:** 日历 / 周报 / 功课 / 设置 (calendar, weekly report, goals, settings).
 
 **Visual style:**
-- Theme **暖金 (warm gold)**: cream background, gold accents and a drawn lotus icon.
+- Theme **暖金 · 金莲 (warm gold, golden lotus)**: a light cream background, white cards, clear marigold gold accents, and a drawn lotus with pink petals on a green leaf. The full design system is in §4.7.
 - A **dark version follows the phone's setting**.
 - Full dates are always written with the weekday, for example **12月4日（星期五）**.
 
@@ -215,6 +215,64 @@ All times below are adjustable in 设置.
   - its reason chips (pick one or more)
   - a **+备注** link for a note
 - **Buttons:** **保存** saves everything. **稍后** closes the sheet, and the unrecorded days keep their red dots.
+
+### 4.7 Design system (暖金 · 金莲)
+
+Colours have **two layers**. Screens and components use only **role tokens**, which are named by their job, not their colour, so the names stay true in dark mode. Role tokens point at **primitives**, which are the only place hex values appear.
+
+**Layer 1: primitives.** These are private to `ui/theme/`. Each is named by hue and step, and a lower number is lighter.
+
+| Family | Steps |
+|---|---|
+| neutral | white `#FFFFFF` |
+| cream | 50 `#FFFBF0` · 100 `#FBF3E3` |
+| sand | 200 `#F0E4C8` · 300 `#C2B69E` |
+| stone | 500 `#857A66` · 700 `#6B5D45` |
+| umber | 800 `#44382A` · 900 `#2A2113` · 950 `#1C1710` |
+| gold | 100 `#FCEFC9` · 300 `#F5CD72` · 400 `#F2BE4A` · 500 `#E0A526` · 800 `#8A5A00` · 900 `#4A3A18` |
+| lotus | 300 `#F59AB0` · 500 `#E36D8A` |
+| leaf | 300 `#7CC48A` · 600 `#4E9A5B` |
+| red | 100 `#FDE8E1` · 300 `#F08C76` · 700 `#B8361F` · 900 `#45261F` |
+
+**Layer 2: role tokens.**
+
+| Token | Used for | Light | Dark |
+|---|---|---|---|
+| `background` | Screen background | cream/50 | umber/950 |
+| `surface` | Cards, calendar cells, tab bar, sheets | neutral/white | umber/900 |
+| `border` | Card borders, dividers | sand/200 | umber/800 |
+| `textPrimary` | Main text | umber/900 | cream/100 |
+| `textSecondary` | Lunar labels, units, captions | stone/700 | sand/300 |
+| `accent` | Progress ring, today's outline, primary button | gold/500 | gold/400 |
+| `onAccent` | Text and ticks on an accent fill | umber/900 | umber/950 |
+| `accentText` | Gold-coloured text (streak number, 开示) | gold/800 | gold/300 |
+| `accentContainer` | Selected chip, active tab, ring track | gold/100 | gold/900 |
+| `lotusPetal` | Lotus petals (day complete) | lotus/500 | lotus/300 |
+| `lotusLeaf` | Lotus leaf (day complete) | leaf/600 | leaf/300 |
+| `statusRecorded` | Grey dot (reason recorded), empty checkbox | stone/500 | stone/500 |
+| `statusMissing` | Red dot (no reason yet) | red/700 | red/300 |
+| `specialDate` | 初一, 十五 and special-date text | red/700 | red/300 |
+| `specialDateContainer` | 初一, 十五 and special-date cell background | red/100 | red/900 |
+
+- `statusMissing` and `specialDate` share a value today but are separate tokens, so either can change alone.
+- **Gold is never used for text.** `accent` on `background` is under 3:1, so gold-coloured text uses `accentText`. Text on an `accent` fill uses `onAccent`, not white.
+- **Contrast:** body text reaches at least 4.5:1, and marks and control borders at least 3:1, in both light and dark.
+- **Material 3 mapping:** `background`, `surface`, `textPrimary` → `onBackground` and `onSurface`, `accent` → `primary`, `onAccent` → `onPrimary`, `accentContainer` → `primaryContainer`, `border` → `outline`, and `specialDate` → `error`. Built-in buttons, checkboxes and sheets then follow the theme without extra styling. The other tokens are reached through `AppTheme.colors`.
+
+**Type.** No fonts are bundled, to keep the APK small. Headings use `FontFamily.Serif`, which is Noto Serif CJK on Android, and the rest uses the system sans.
+
+| Token | Used for | Size / weight |
+|---|---|---|
+| `displayMonth` | Month title (2026年12月) | 24 sp · bold |
+| `titleDate` | Day screen date title | 21 sp · bold |
+| `body` | Goal names, counts, sheet text | 16 sp · regular |
+| `label` | Footers, chips, group headings | 13 sp · medium |
+| `lunar` | Lunar label in calendar cells | 10 sp · medium |
+
+**Shape and spacing.**
+- Shape tokens: `card` (14 dp, also used for sheets), `cell` (10 dp, calendar cells and the number box) and `pill` (chips and buttons).
+- Spacing uses a 4 dp grid: 4, 8, 12, 16, 24, 32. Screens have 16 dp side padding.
+- Every touch target is at least 48 dp.
 
 ## 5. Architecture
 
@@ -275,7 +333,8 @@ backend/src/main/res/values/
 frontend/src/main/kotlin/…/
   MainActivity.kt
   ui/
-    theme/        暖金 light + dark colours, typography, shapes
+    theme/        Palette.kt (private primitives), Color.kt (AppColors role tokens, light + dark),
+                  Type.kt, Shape.kt, AppTheme (see §4.7)
     components/   LotusIcon, ProgressRing, CountRow, ReasonChips, DateTitle, LunarLabel
     calendar/     CalendarScreen + CalendarViewModel
     day/          DayScreen + DayViewModel
@@ -286,10 +345,11 @@ frontend/src/main/kotlin/…/
     navigation/   bottom tabs + routes
 frontend/src/main/res/
   values/         Mandarin (base language): strings_*.xml per feature
-  values-night/   dark colours
+  values-night/   dark window and splash background only (screen colours come from AppColors)
   drawable/       lotus and other icons
 ```
 
+- **Theme tokens:** screens and components read colours, type and shapes only through `AppTheme` (`AppTheme.colors.lotusPetal`, `MaterialTheme.colorScheme.primary`). No hex values and no primitives outside `ui/theme/`. Dark mode swaps the `AppColors` instance by `isSystemInDarkTheme()`.
 - **The flow for each screen:** Screen → ViewModel → `api.*Api` → `application` use case → `domain` and ports.
 - The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's action functions.
 

@@ -41,6 +41,14 @@ frontend/…/ui/     theme/, components/, calendar/, day/, weekly/, goals/, sett
 - **Each screen has one ViewModel** next to it (`ui/day/DayScreen.kt` and `ui/day/DayViewModel.kt`). The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's functions.
 - **Store facts, derive status.** Only counts are stored. Ticks, lotus status, streaks and weekly summaries are always calculated in `domain/`.
 
+## Design system rules (no hardcoded colours)
+
+- **The theme is 暖金 · 金莲**, defined in spec §4.7. Change the spec first, then `ui/theme/`.
+- **Two colour layers.** Primitives (`cream/50`, `gold/500` and so on) live only in `ui/theme/Palette.kt` and are `private`. Everything else uses **role tokens**, which are named by job (`background`, `accentText`, `lotusPetal`), through `AppTheme.colors` or `MaterialTheme.colorScheme`.
+- **No hex values, `Color(0x…)` or primitives outside `ui/theme/`.** The same applies to type and shapes: use `AppTheme` text styles and shape tokens, not raw `sp` or `dp` corner values.
+- **Never use gold for text.** Gold-coloured text uses `accentText`, and text on a gold fill uses `onAccent`.
+- **A new role token** is added to the spec's §4.7 table in the same change, with both its light and dark values.
+
 ## Translation rules (no hardcoded UI text)
 
 - **No string literals in the UI.** Every user-visible string comes from `stringResource`, `pluralStringResource` or `getString`. This includes notifications, dialogs, default seed data and date formats.
