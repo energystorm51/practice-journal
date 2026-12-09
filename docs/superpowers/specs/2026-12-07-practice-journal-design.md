@@ -499,21 +499,22 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
   - `./gradlew assembleRelease` builds a signed arm64 APK.
 - **Signing:** a local keystore kept outside git, created in Stage 0. Its path and passwords come from `~/.gradle/gradle.properties`.
 - **Install:** copy the APK to the phone (USB, Google Drive or similar) and tap to install. Allow "install unknown apps" for the source app. Each new APK installs over the old one and keeps the data.
+- **Versions:** semantic versioning, with `versionCode` = MAJOR×10000 + MINOR×100 + PATCH. Each stage is a minor version (§10), bug fixes are patch versions, and every release is recorded in `CHANGELOG.md`.
 
 ## 10. Release stages
 
 Each stage ends with a signed APK that installs over the previous one. A stage is finished when its "done when" holds on the Redmi.
 
-| Stage | What it adds | Done when |
-|---|---|---|
-| **0. Setup** | Toolchain, Gradle project with `:app` and `:core`, the 暖金 theme, the release keystore, an empty app with the 4 tabs | A signed APK installs on the Redmi and opens. |
-| **1. Daily loop** | 功课 (add, edit, delete goals); the day screen (number box ↔ checkbox, the untick dialog, the progress ring turning into the drawn lotus); 日历 with 🪷, today's x/y and a plain dot for missed days, plus the streak and 本月圆满 N 天. All six tables (§6.1). | It can replace paper for daily use. |
-| **2. Reminders** | 设置 (first reminder time, interval, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
-| **3. Reasons** | Reason chips and note on missed days; red and grey dots; the catch-up sheet (on open and from the morning reminder); 原因管理 | Missed days get their reasons recorded. |
-| **4. Weekly report** | 周报 list and detail; the Sunday notification and its time setting | The Sunday report arrives and matches the calendar. |
-| **5. Lunar and wisdom** | Lunar labels, 初一 and 十五 highlights, the next 初一, special-date support (empty list), the 开示 sheet with placeholder quotes, 📿 and 换一句, a dark-mode check | v1 is feature-complete. |
-| **6. Export and import** | §3.10 | An export from the phone imports back exactly, and a broken file is refused. |
-| **7. Long-term goals** | §3.11, designed in its own spec after v1 has been in use | Defined in that spec. |
+| Stage | Version | What it adds | Done when |
+|---|---|---|---|
+| **0. Setup** | 0.0.1 | Toolchain, Gradle project with `:app` and `:core`, the 暖金 theme, the release keystore, an empty app with the 4 tabs | A signed APK installs on the Redmi and opens. |
+| **1. Daily loop** | 0.1.0 | 功课 (add, edit, delete goals); the day screen (number box ↔ checkbox, the untick dialog, the progress ring turning into the drawn lotus); 日历 with 🪷, today's x/y and a plain dot for missed days, plus the streak and 本月圆满 N 天. All six tables (§6.1). | It can replace paper for daily use. |
+| **2. Reminders** | 0.2.0 | 设置 (first reminder time, interval, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
+| **3. Reasons** | 0.3.0 | Reason chips and note on missed days; red and grey dots; the catch-up sheet (on open and from the morning reminder); 原因管理 | Missed days get their reasons recorded. |
+| **4. Weekly report** | 0.4.0 | 周报 list and detail; the Sunday notification and its time setting | The Sunday report arrives and matches the calendar. |
+| **5. Lunar and wisdom** | 1.0.0 | Lunar labels, 初一 and 十五 highlights, the next 初一, special-date support (empty list), the 开示 sheet with placeholder quotes, 📿 and 换一句, a dark-mode check | v1 is feature-complete. |
+| **6. Export and import** | 1.1.0 | §3.10 | An export from the phone imports back exactly, and a broken file is refused. |
+| **7. Long-term goals** | to be decided | §3.11, designed in its own spec after v1 has been in use | Defined in that spec. |
 
 ## 11. Content to be supplied
 

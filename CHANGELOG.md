@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to 功课本 are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## Versioning
+
+- **MAJOR** goes up when something that worked stops working or changes meaning: an old export can't be imported, a core rule (lotus, streak, week) changes how past days read, or a feature is removed.
+- **MINOR** goes up for a new feature that keeps existing data and exports working. Each release stage is one minor version.
+- **PATCH** goes up for bug fixes and text corrections that add nothing new.
+
+Planned versions (spec §10):
+
+| Version | Stage |
+|---|---|
+| 0.0.1 | 0. Setup (an empty app, not a feature release) |
+| 0.1.0 | 1. Daily loop |
+| 0.2.0 | 2. Reminders |
+| 0.3.0 | 3. Reasons |
+| 0.4.0 | 4. Weekly report |
+| 1.0.0 | 5. Lunar and wisdom (v1 is feature-complete) |
+| 1.1.0 | 6. Export and import |
+| to be decided | 7. Long-term goals (its own spec) |
+
+## [Unreleased]

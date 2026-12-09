@@ -92,6 +92,18 @@ The app is built in stages (spec §10). Each stage ends with a signed APK that i
 
 0. Setup · 1. Daily loop · 2. Reminders · 3. Reasons · 4. Weekly report · 5. Lunar and wisdom · 6. Export and import · 7. Long-term goals (its own spec, written after v1 is in use; don't build it before then)
 
+## Versions and the changelog
+
+- **Semantic versioning** (`MAJOR.MINOR.PATCH`). The rules and the planned version for each stage are at the top of [`CHANGELOG.md`](CHANGELOG.md): Stage 0 is 0.0.1, Stages 1–4 are 0.1.0–0.4.0, Stage 5 is 1.0.0 (v1), Stage 6 is 1.1.0, and Stage 7 is to be decided.
+  - **PATCH:** bug fixes and text corrections, nothing new.
+  - **MINOR:** a new feature that keeps existing data and exports working. Each stage is one minor version.
+  - **MAJOR:** an old export can't be imported, a core rule changes how past days read, or a feature is removed. Ask the user before making a change that needs a major bump.
+- **Every user-visible change** adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the same commit, under `Added`, `Changed`, `Fixed` or `Removed`. Write for the user, not about the code. Internal-only changes (refactors, tests, docs) don't need a line.
+- **To release:**
+  1. Rename `[Unreleased]` to `[x.y.z] - YYYY-MM-DD` and start a new empty `[Unreleased]` above it.
+  2. Set `versionName` to `x.y.z` and `versionCode` to `MAJOR×10000 + MINOR×100 + PATCH` in `app/build.gradle.kts`. `versionCode` must always go up, or the APK won't install over the last one.
+  3. Commit as `Release x.y.z`, then tag it `vx.y.z`.
+
 Not planned (do not build unless the user asks):
 
 - The partial-day mark (bud)
