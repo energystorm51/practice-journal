@@ -16,7 +16,11 @@ The full design is in [`docs/superpowers/specs/2026-12-07-practice-journal-desig
 
 ## Status
 
-The design is approved, and the app hasn't been built yet. The build commands below will work once the Gradle project exists.
+The design is approved, and the app hasn't been built yet. It will be built and installed in stages, each one a working APK (spec §10):
+
+0. Setup · 1. Daily loop · 2. Reminders · 3. Reasons · 4. Weekly report · 5. Lunar and wisdom · 6. Export and import · 7. Long-term goals
+
+The build commands below will work once Stage 0 is done.
 
 ## One-time Mac setup
 
@@ -32,7 +36,7 @@ sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "b
 ```bash
 ./gradlew test             # unit tests
 ./gradlew lint             # Android Lint, including the translation checks
-./gradlew assembleRelease  # signed APK → frontend/build/outputs/apk/release/
+./gradlew assembleRelease  # signed APK → app/build/outputs/apk/release/
 ```
 
 Release signing reads its keystore settings from `~/.gradle/gradle.properties`, which is never committed:
@@ -56,10 +60,9 @@ Keep the keystore safe. A new version of the app installs over the old one only 
 HyperOS closes background apps aggressively. Without these settings, reminders may never arrive.
 
 1. **Notifications:** allow them when the app asks on first run.
-2. **闹钟和提醒 (alarms and reminders):** allow it when the app asks on first run. This makes reminders arrive on time.
-3. **自启动 (autostart):** Settings → Apps → 功课本 → turn **自启动** on.
-4. **省电策略 (battery saver):** Settings → Apps → 功课本 → 省电策略 → **无限制** (no restrictions).
-5. Optionally, lock the app in the recent-apps view (long-press its card → 🔒).
+2. **自启动 (autostart):** Settings → Apps → 功课本 → turn **自启动** on.
+3. **省电策略 (battery saver):** Settings → Apps → 功课本 → 省电策略 → **无限制** (no restrictions).
+4. Optionally, lock the app in the recent-apps view (long-press its card → 🔒).
 
 设置 inside the app has shortcuts to these pages.
 
@@ -67,14 +70,14 @@ HyperOS closes background apps aggressively. Without these settings, reminders m
 
 | What | Where |
 |---|---|
-| Words of wisdom | `backend/src/main/res/values/content_wisdom.xml` (Mandarin) |
-| Special dates (labels) | `backend/src/main/res/values/content_special_dates.xml`; the dates themselves go in `backend/.../infrastructure/content/` |
-| UI text | `frontend/src/main/res/values/strings_<feature>.xml` |
+| Words of wisdom | `app/src/main/res/values/content_wisdom.xml` (Mandarin) |
+| Special dates (labels) | `app/src/main/res/values/content_special_dates.xml`; the dates themselves go in `core/.../data/` |
+| UI text | `app/src/main/res/values/strings_<feature>.xml` |
 | Another language | Copy the files into `values-<lang>/` (for example `values-en/`) and translate them |
 
 ## Data and backup
 
-All data is stored only on the phone. Uninstalling the app or resetting the phone erases it. Export and import to JSON, and Google account backup, are planned for after v1.
+All data is stored only on the phone. Uninstalling the app or resetting the phone erases it. Stage 6 adds export to a JSON file (save it to Downloads or Google Drive) and import from one.
 
 ## Working on this with Claude
 

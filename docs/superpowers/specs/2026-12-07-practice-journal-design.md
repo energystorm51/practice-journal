@@ -1,6 +1,6 @@
 # 功课本 (practice-journal): design spec
 
-- **Date:** 2026-12-07
+- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder)
 - **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
@@ -33,12 +33,16 @@ A personal tool for tracking daily foundation homework (功课) in recitation an
    - special dates
 9. **A translation layer.** All UI text comes from string resources, and Mandarin is the base language.
 
-### After v1 (stretch goals, do not build in v1)
+v1 is built and installed in stages; see §10.
+
+### After v1 (planned, see §10)
+
+- **Stage 6:** export all data to a JSON file, and import from one (§3.10).
+- **Stage 7:** long-term goals (§3.11). Designed in its own spec after v1 has been in use.
+
+### Later ideas (do not build unless the user asks)
 
 - A partial-day mark, such as a bud, when some goals were met but not all
-- Export all data to a JSON file saved on the phone
-- Import from JSON, replacing current data after confirmation
-- Sharing the export to other apps (WeChat, Drive and so on)
 - Google account backup (Android Auto Backup). The scope is to be explored first.
 - An English UI (`values-en/`), with translated quotes and special dates
 
@@ -69,7 +73,8 @@ A personal tool for tracking daily foundation homework (功课) in recitation an
 - Every goal applies **every day**.
 - Goals are shown **grouped by type**, in the order they were added. There's no manual reordering.
 - **A new goal counts from the day it's added.** This can take away today's lotus until the new goal is met too.
-- **Changing a target takes effect from today.** Past days keep the target they had at the time.
+- **Changing a target takes effect from today.** Past days keep the target they had at the time. Changing it twice on one day keeps only the last value.
+- **Editing a goal's name** changes it everywhere, including past days.
 - **Deleting a goal** removes it from the 功课 list. If today has any count for it (complete or partial), it stays on today and goes from tomorrow; otherwise it goes from today. Past days still show it with its records, and a deleted goal can't be restored.
 
 ### 3.2 Recording progress
@@ -117,26 +122,25 @@ All times below are adjustable in 设置.
 
 | What | When | Content and action |
 |---|---|---|
-| Reminder | The first reminder time (08:00), then every interval (4 h) until before midnight, **only while today isn't complete** | 今日功课还未完成（已完成 x/y）. Opens today's day screen. |
+| Reminder | The first reminder time (08:00), then every interval (4 h) until before midnight, **only while today isn't complete** | 今日功课还未完成（已完成 x/y）, where x/y counts goals met out of goals due. Opens today's day screen. |
 | Catch-up | The first reminder the next morning, if any missed day still has no reason | Adds 有 N 天未记录原因. Opens the catch-up sheet. |
-| Weekly report | Sunday 22:00 | 本周 x/7 天圆满. Opens the current week's detail page. |
+| Weekly report | Sunday 22:00. The day is always Sunday; only the time is adjustable. | 本周 x/7 天圆满. Opens the current week's detail page. |
 
 - Completing the day cancels its remaining reminders.
-- Alarms are re-armed after the phone restarts, after an app update, and whenever settings change.
-- Reminders use **exact alarms**. On first run the app asks for:
-  - notification permission
-  - exact-alarm permission (闹钟和提醒)
-- On first run the app also links to the HyperOS settings **自启动** (autostart) and **省电策略：无限制** (battery saver: no restrictions).
+- Alarms are re-armed after the phone restarts, after an app update, after the time or timezone changes, whenever settings change, and after an import.
+- Reminders use **exact alarms** through the `USE_EXACT_ALARM` permission. Android grants it at install for a sideloaded app, so there's no permission prompt and no inexact fallback.
+- On first run the app asks for **notification permission**, and links to the HyperOS settings **自启动** (autostart) and **省电策略：无限制** (battery saver: no restrictions).
 - The catch-up sheet also opens when you open the app and any past missed day has no reason.
 
 ### 3.7 Week
 
 - Weeks run **Monday to Sunday**.
 - The Sunday 22:00 report shows Sunday as 进行中 (in progress) if it isn't complete yet. The report page always shows live data, so it updates if you finish or record reasons later.
+- The week list starts at the week of the first goal's start date.
 
 ### 3.8 Words of wisdom (卢台长开示)
 
-- **When the app opens:** a sheet slides up from the bottom of the calendar page with a **random** quote, chosen fresh on every open.
+- **When the app opens** (a cold start, or returning after it was in the background for more than 30 minutes): a sheet slides up from the bottom of the calendar page with a **random** quote. It's never the same quote as the last one shown.
 - **Dismiss:** swipe the sheet away.
 - **Reopen:** the **📿 开示** button in the calendar header.
 - **More quotes:** the sheet has a **换一句** (another one) button.
@@ -147,9 +151,32 @@ All times below are adjustable in 设置.
 - Every calendar cell shows the lunar day under the solar date.
 - The first day of a lunar month shows the month name, for example 冬月.
 - **初一 and 十五** are shown in red with a tinted cell.
-- **Special dates:** a user-supplied list, highlighted the same way, with a label. Placeholder until supplied.
+- **Special dates:** a user-supplied list, highlighted the same way, with a label. Empty until supplied.
 - The calendar footer shows the next 初一.
 - Lunar dates come from Android's built-in `android.icu.util.ChineseCalendar`.
+
+### 3.10 Export and import (Stage 6)
+
+- **Export** (设置 → 导出数据) writes one JSON file through Android's "save file" screen (Storage Access Framework). You choose where it goes, for example Downloads, or Google Drive if its app is installed. Our app needs no permission and no network access for this.
+- The file holds a `formatVersion`, every table (§6.1) and the settings (§6.2). It's read and written with Android's built-in `org.json`.
+- **Import** (设置 → 导入数据): pick a file, see a summary of what's in it (number of goals, number of days with records, the date range), then confirm 将替换当前全部数据 ("this replaces all current data"). Everything is replaced in **one database transaction**, then alarms are re-armed.
+- A broken file, or one with a newer `formatVersion` than the app knows, is refused with a message, and nothing changes.
+
+### 3.11 Long-term goals (Stage 7, design after v1)
+
+Recorded here so it isn't lost. It gets its own spec, written after v1 has been used for a while.
+
+- A **long-term goal** has a practice type, a name, a **total** (for example 49 张) and an optional **target date**.
+- **Pace:**
+  - **Daily:** a fixed amount each day (for example 2 张). With a target date, the app can suggest the amount.
+  - **Weekly:** the app works out how many are needed per week from what's left and the weeks remaining, and recalculates as you fall behind or get ahead.
+- The day screen gets a second section, **长期功课**, under the daily goals, showing today's or this week's quota and progress toward the total (for example 18 / 49).
+- **Open questions for its spec:**
+  - Does falling behind take away the day's 🪷?
+  - Does an amount logged for a long-term goal also count toward a daily goal of the same type?
+  - What happens when the target date passes before the total is reached?
+  - Does it show on the calendar and in the weekly report?
+- Nothing in Stages 0–6 blocks it. It adds new tables through a tested migration, and a new export `formatVersion`.
 
 ## 4. Screens
 
@@ -195,7 +222,7 @@ All times below are adjustable in 设置.
 ### 4.4 功课 (Goals)
 
 - **The list:** goals grouped by type, each with its name and target, plus **+ 添加**.
-- **Add or edit sheet:** type (a picker over the fixed types), name, daily target, with the unit shown from the type.
+- **Add or edit sheet:** type (a picker over the fixed types, only when adding), name, daily target, with the unit shown from the type.
 - **Delete:** asks for confirmation (以往记录会保留，但无法恢复此功课, "past records are kept, but this goal can't be restored").
 
 ### 4.5 设置 (Settings)
@@ -203,8 +230,10 @@ All times below are adjustable in 设置.
 - First reminder time (08:00) and interval in hours (4 h). Reminders repeat at that interval until before midnight.
 - Weekly report time (Sunday, 22:00)
 - 原因管理 (manage reasons): add, rename, remove (hide)
-- 语言 (language): the per-app language. Only Mandarin in v1, but the option is built.
-- Shortcuts to the permission and HyperOS battery settings
+- 语言 (language): a link to Android's own *App languages* page for this app. Only Mandarin in v1.
+- Shortcuts to the notification settings and the HyperOS 自启动 and 省电策略 pages
+- A banner when notifications are turned off, with a link to fix it
+- 导出数据 and 导入数据 (Stage 6)
 
 ### 4.6 Missed-days catch-up sheet
 
@@ -280,118 +309,138 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 - Kotlin, Jetpack Compose with Material 3
 - Room for the database, DataStore for settings
 - AlarmManager for exact alarms
-- **Minimum Android version:** API 31 (Android 12). **Target:** the latest stable SDK.
+- **Minimum Android version:** API 33 (Android 13). **Target and compile SDK:** 36.
 - **APK:** arm64 only, R8 code shrinking. The target size is about 3–5 MB.
+- **Package name:** `dev.practicejournal`
 
-### 5.1 Modules: frontend and backend
+### 5.1 Libraries
 
-There are two Gradle modules:
+This is the full list. Adding any other library needs the user's OK. Versions are pinned in `gradle/libs.versions.toml`.
+
+| Purpose | Library | In the APK? |
+|---|---|---|
+| UI | Compose BOM, Material 3, `activity-compose` | yes |
+| ViewModels | `lifecycle-viewmodel-compose`, `lifecycle-runtime-compose` | yes |
+| Screen navigation | Navigation Compose | yes |
+| Database | Room (with KSP) | yes |
+| Settings | DataStore Preferences | yes |
+| Tests | JUnit, `kotlinx-coroutines-test`, Robolectric, Compose UI test | no, test only |
+
+JSON for export and import uses Android's built-in `org.json`. There's no AppCompat and no dependency-injection framework.
+
+### 5.2 Modules
+
+Two Gradle modules. Each folder name matches its Gradle path.
 
 ```
 practice-journal/
-  frontend/  (:app)   everything you see
-  backend/   (:core)  everything behind the screen
+  app/   (:app)    everything you see
+  core/  (:core)   everything behind the screen: data, rules, repositories
 ```
 
-- `frontend` depends on `backend`, and never the other way round.
-- The frontend may only use the backend's `api/` package. Every other backend package is `internal`, so the compiler enforces the boundary.
+- `app` depends on `core`, and never the other way round.
+- In `core`, only the **repositories** and `model/` are public. `rules/` and `data/` are `internal`, so the compiler stops screens from reaching the database or the rule functions directly.
 
-### 5.2 Backend: DDD layering
-
-```
-backend/src/main/kotlin/…/
-  api/              PUBLIC facade: GoalsApi, DaysApi, WeeklyApi, ReasonsApi, SettingsApi, ContentApi
-                    + plain models: Goal, DayView, WeekSummary, Reason, Settings, Quote, SpecialDate
-                    Contains no display text: it uses codes and IDs.
-  application/      use cases implementing api/, orchestrating domain + ports
-                    e.g. RecordCount, ToggleGoalDone, RecordMissedReasons, BuildWeekSummary
-  domain/           PURE Kotlin: no Android imports
-    practice/       Goal, PracticeType (+ unit), DailyTarget, target history rules
-    journal/        DayRecord, GoalEntry, DayStatus, Streak
-    reflection/     Reason, DayReflection, WeekSummary
-    calendar/       LunarDate, SpecialDate, Week (Mon–Sun), date rules
-    wisdom/         Quote, random selection
-    ports/          GoalStore, DayRecordStore, ReasonStore, SettingsStore,
-                    LunarCalendar, ReminderScheduler, Clock, ContentSource
-  infrastructure/   Android implementations of the ports
-    room/           entities, DAOs, the database → stores
-    settings/       DataStore → SettingsStore
-    lunar/          android.icu ChineseCalendar → LunarCalendar
-    alarms/         AlarmManager, receivers, notifications → ReminderScheduler
-    content/        quotes + special dates from resources → ContentSource
-backend/src/main/res/values/
-    content_wisdom.xml          quotes (string-array), Mandarin
-    content_special_dates.xml   special-date labels, Mandarin
-```
-
-- **The dependency rule:** `infrastructure → domain ← application → api`. Nothing depends on infrastructure except the dependency wiring.
-- **Wiring:** a small hand-written `AppContainer`. There's no dependency-injection framework, to keep the app small and simple.
-
-### 5.3 Frontend
+### 5.3 Core (`:core`)
 
 ```
-frontend/src/main/kotlin/…/
+core/src/main/kotlin/dev/practicejournal/core/
+  model/           plain data classes and codes: Goal, PracticeType, DayView, MonthView,
+                   WeekSummary, Reason, Settings, LunarDate, SpecialDate
+  rules/           pure Kotlin (java.time only, no Android imports): day status, streak,
+                   target lookup, deletion date, week summary, reminder times for a day,
+                   catch-up list
+  data/            Room entities, DAOs and database; DataStore settings;
+                   lunar dates (android.icu); the special-dates list; export/import (Stage 6)
+  GoalsRepository.kt
+  DaysRepository.kt
+  WeeksRepository.kt
+  ReasonsRepository.kt
+  SettingsRepository.kt
+  Today.kt         today: Flow<LocalDate>, emits again at 00:00, built on java.time.Clock
+```
+
+- **The repositories are the "server".** Each one loads rows from `data/`, passes them to `rules/`, and returns `model/` objects. Reads are `Flow`s, so screens update by themselves when data changes.
+- **`core` carries codes and numbers, never display text.** `PracticeType.NIANJING`, a lunar date as (month, day, leap), and special dates as codes are all turned into text by `app`.
+- **Today's date** comes from a `java.time.Clock` passed into the repositories, so tests can fix it.
+
+| Repository | Reads | Writes |
+|---|---|---|
+| `GoalsRepository` | active goals, grouped by type in the order added | add, edit name, change target (from today), delete (§3.1) |
+| `DaysRepository` | `day(date)`: due goals with target, count and done, plus status, reasons and note. `month(yearMonth)`: each day's status, lunar date and special-date code, plus the month's lotus count and the next 初一. The streak. Missed days with no reason (catch-up). | set a count, tick, save a day's reasons and note |
+| `WeeksRepository` | the list of weeks, and one week's summary | none |
+| `ReasonsRepository` | visible reasons, all reasons | add, rename, hide, seed the defaults on first run (labels passed in from `app`'s strings) |
+| `SettingsRepository` | settings | update a setting; export and import (Stage 6) |
+
+### 5.4 App (`:app`)
+
+```
+app/src/main/kotlin/dev/practicejournal/
   MainActivity.kt
+  AppContainer.kt  creates the database and the repositories, nothing else
   ui/
-    theme/        Palette.kt (private primitives), Color.kt (AppColors role tokens, light + dark),
-                  Type.kt, Shape.kt, AppTheme (see §4.7)
-    components/   LotusIcon, ProgressRing, CountRow, ReasonChips, DateTitle, LunarLabel
-    calendar/     CalendarScreen + CalendarViewModel
-    day/          DayScreen + DayViewModel
-    weekly/       WeeklyListScreen, WeeklyDetailScreen + ViewModels
-    goals/        GoalsScreen, GoalEditSheet + GoalsViewModel
-    settings/     SettingsScreen, ReasonsEditScreen + ViewModels
-    sheets/       WisdomSheet, MissedDaysSheet
-    navigation/   bottom tabs + routes
-frontend/src/main/res/
-  values/         Mandarin (base language): strings_*.xml per feature
-  values-night/   dark window and splash background only (screen colours come from AppColors)
-  drawable/       lotus and other icons
+    theme/         Palette.kt (private primitives), Color.kt (AppColors role tokens, light + dark),
+                   Type.kt, Shape.kt, AppTheme (see §4.7)
+    components/    LotusIcon, ProgressRing, CountRow, ReasonChips, DateTitle, LunarLabel
+    calendar/      CalendarScreen + CalendarViewModel
+    day/           DayScreen + DayViewModel
+    weekly/        WeeklyListScreen, WeeklyDetailScreen + ViewModels
+    goals/         GoalsScreen, GoalEditSheet + GoalsViewModel
+    settings/      SettingsScreen, ReasonsEditScreen + ViewModels
+    sheets/        WisdomSheet, MissedDaysSheet
+    navigation/    bottom tabs + routes (Navigation Compose)
+  notify/          alarm scheduling, boot/update/time-change receivers, notification building
+app/src/main/res/
+  values/          Mandarin (base language): strings_*.xml per feature, content_*.xml
+  values-night/    dark window and splash background only (screen colours come from AppColors)
+  drawable/        lotus and other icons
+  xml/             locales_config.xml
 ```
 
+- **The flow for each screen:** Screen → ViewModel → repository. The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's action functions.
+- **Notifications:** *when* reminders fire is a rule in `core/rules/`. `app/notify/` asks the repositories for those times and today's progress, sets the alarms and builds the notifications.
 - **Theme tokens:** screens and components read colours, type and shapes only through `AppTheme` (`AppTheme.colors.lotusPetal`, `MaterialTheme.colorScheme.primary`). No hex values and no primitives outside `ui/theme/`. Dark mode swaps the `AppColors` instance by `isSystemInDarkTheme()`.
-- **The flow for each screen:** Screen → ViewModel → `api.*Api` → `application` use case → `domain` and ports.
-- The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's action functions.
 
-### 5.4 Translation layer
-
-This follows the `self-serve-pipeline` pattern of one text file per feature, adapted to Android string resources.
+### 5.5 Translation layer
 
 - **No hardcoded UI text.** Every user-visible string comes from `stringResource(R.string.…)`, `pluralStringResource` or `Context.getString`. That includes notifications and default seed data.
-- **One file per feature:**
+- **One file per feature**, in `app/src/main/res/values/`:
   - `strings_common.xml`
-  - `strings_calendar.xml`
+  - `strings_calendar.xml` (including the lunar month and day names as string arrays)
   - `strings_day.xml`
   - `strings_weekly.xml`
   - `strings_goals.xml`
   - `strings_settings.xml`
   - `strings_notifications.xml`
   - `strings_practice.xml`
+  - `content_wisdom.xml` (quotes, as a string array)
+  - `content_special_dates.xml` (special-date labels, keyed by code: `special_<code>`)
 - **Keys are prefixed with their feature,** for example `calendar_streak` or `day_missed`.
 - **Placeholders** are positional (`%1$d`).
 - **Plurals** use `<plurals>`.
 - **`values/` is Mandarin** and is the fallback. Other languages are added as `values-<lang>/` copies.
-- **Language switching** uses Android's per-app language API (`AppCompatDelegate.setApplicationLocales` with `locales_config.xml`), from 设置 → 语言 and from the system's App languages page.
+- **Language switching** uses Android's per-app language support: `locales_config.xml` lists the languages, and 设置 → 语言 links to the system's *App languages* page.
 - **Dates and lunar labels** are formatted from string patterns, for example `common_date_with_weekday` = `%1$d月%2$d日（%3$s）`, so they follow the language too.
-- **The domain and API carry codes, not text.** The frontend maps them to strings:
-  - `PracticeType.NIANJING` → `practice_type_nianjing` / `practice_unit_nianjing`
-- **Seed reasons** are read from string resources on first run and then stored as user data.
-- **Guards:**
-  - Android Lint `MissingTranslation` and `ExtraTranslation` are set to *error*.
-  - A lint check fails the build on string literals in Compose `Text(...)` calls.
-  - A unit test checks that every `values-*` folder has the same keys as `values/`.
+- **Seed reasons** are read from string resources on first run, passed to `ReasonsRepository`, and then stored as user data.
+- **Guard:** Android Lint `MissingTranslation` and `ExtraTranslation` are set to *error*. "No string literals in the UI" is a review rule.
 
 ## 6. Data model
 
 ### 6.1 Room tables
 
-| Table | Columns | Notes |
-|---|---|---|
-| `goal` | `id`, `practiceType`, `name`, `startDate`, `deletedDate?` | A non-null `deletedDate` means the goal is deleted from that date on. Deleting sets it to tomorrow if today's count is above 0, otherwise to today. |
-| `goal_target` | `goalId`, `target`, `effectiveFrom` | Target history. The target on date d is the latest row with `effectiveFrom ≤ d`. |
-| `goal_tracked` | `goalId`, `date`, `count` | One row per goal per day, created on first entry. |
-| `reason` | `id`, `label`, `hidden` | The editable list. `hidden` removes it from the picker. |
-| `day_reflection` | `date` (PK), `reasons` (JSON list of `{reasonId, label}`), `note?` | Labels are snapshots taken when picked. |
+Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correctly.
+
+| Table | Columns | Primary key | Notes |
+|---|---|---|---|
+| `goal` | `id`, `practiceType` (code), `name`, `startDate`, `deletedDate?` | `id` | A non-null `deletedDate` means the goal is deleted from that date on (§3.1). |
+| `goal_target` | `goalId`, `effectiveFrom`, `target` | (`goalId`, `effectiveFrom`) | Target history. The target on date d is the latest row with `effectiveFrom ≤ d`. |
+| `goal_count` | `goalId`, `date`, `count` | (`goalId`, `date`) | One row per goal per day, created on first entry. A missing row means 0. |
+| `reason` | `id`, `label`, `hidden` | `id` | The editable list. `hidden` removes it from the picker. |
+| `day_reason` | `date`, `reasonId`, `label` | (`date`, `reasonId`) | One row per reason picked for a day. The label is a snapshot taken when picked. |
+| `day_note` | `date`, `note` | `date` | At most one note per day. |
+
+- **All six tables exist from Stage 1**, so Stages 1–6 need no migrations.
+- **The data is never thrown away:** Room exports its schema into the repo (`core/schemas/`), destructive migrations are never allowed, and every schema change ships with a migration and a migration test.
 
 ### 6.2 Settings (DataStore)
 
@@ -399,59 +448,77 @@ This follows the `self-serve-pipeline` pattern of one text file per feature, ada
 |---|---|
 | `firstReminder` | 08:00 |
 | `reminderIntervalHours` | 4 |
-| `weeklyReportTime` | 22:00 |
+| `weeklyReportTime` | 22:00 (always Sunday) |
 | `seededDefaults` | flag |
-| `lastWisdomIndex` | optional, to avoid showing the same quote twice in a row |
+| `lastWisdomIndex` | optional, so the same quote isn't shown twice in a row |
 
 ### 6.3 Derived values (calculated, never stored)
 
 - **Goals due on date d:** `startDate ≤ d` and (`deletedDate` is null or `d < deletedDate`), each with its target from the history.
 - **Goal done:** `count ≥ target`. A missing row means a count of 0.
-- **DayStatus, Streak, WeekSummary, catch-up list:** worked out in `domain/` from the above.
+- **DayStatus, Streak, WeekSummary, catch-up list, reminder times:** worked out in `core/rules/` from the above.
 
 ## 7. Error handling and edge cases
 
-- **Time and timezone:** dates are `LocalDate` in the phone's timezone. "Today" comes from the `Clock` port, so tests can fake it.
+- **Time and timezone:** dates are `LocalDate` in the phone's timezone. "Today" comes from `Today.kt`, built on a `java.time.Clock`, so tests can fix it.
 - **Today crosses midnight while the app is open:** the screens recompute, and the old today becomes a past day.
 - **Unticking a goal:** a dialog asks for the real count. Cancelling keeps the tick.
 - **Invalid counts:** counts can't be negative. A count above the target is allowed and still counts as done.
 - **A day with no due goals:** neutral, with no prompt.
-- **Exact-alarm permission refused:** fall back to inexact alarms, and show a banner in 设置 explaining the trade-off.
 - **Notifications disabled:** show a banner in 设置 with a link to the system settings.
 - **Content not yet supplied:** placeholder quotes and an empty special-dates list.
+- **Import:** a broken file or a newer `formatVersion` is refused with a message, and nothing changes. A failed import rolls back completely.
 
 ## 8. Testing
 
-- **`domain/`:** JVM unit tests, most of the test suite. They cover:
+- **`core/rules/`:** JVM unit tests, written test-first, most of the test suite. They cover:
   - day status
-  - streaks, including midnight and editing a past day
+  - streaks, including midnight and editing a past day into a lotus
   - target history
-  - deleted goals
-  - week boundaries
+  - the deletion date
+  - week boundaries and summaries
   - grouping reasons by label
+  - reminder times for a day
   - the count↔tick rules
-- **`application/`:** use-case tests with in-memory fake ports.
-- **`infrastructure/room/`:** database tests, including the JSON converter for reasons.
-- **Translation:** a key-parity test, plus the lint rules in §5.4.
+- **Repositories:** tested against a real in-memory Room database through Robolectric, with a fixed clock. These run in plain `./gradlew test`, with no phone or emulator.
+- **Export and import (Stage 6):** a round-trip test checks that importing an export gives back exactly the same data.
+- **Migrations:** from the first schema change on, every migration gets a test.
+- **Translation:** Lint `MissingTranslation` and `ExtraTranslation` as errors.
 - **UI:** a few Compose tests for count↔checkbox sync, the catch-up sheet, and turning the progress ring into a lotus.
-- **Manual:** check on the Redmi, including notifications with HyperOS restrictions.
+- **Manual:** each stage's "done when" (§10) is checked on the Redmi, including notifications with HyperOS restrictions.
+- `./gradlew test lint` must pass before every commit.
 
 ## 9. Build and distribution
 
 - **Mac setup:**
-  - Homebrew JDK 17 and the Android command-line tools (SDK platform, build-tools)
+  - Homebrew JDK 17 and the Android command-line tools (SDK platform 36, build-tools)
   - A pinned Gradle wrapper
 - **Commands:**
-  - `./gradlew test` runs the tests.
+  - `./gradlew test` runs all tests. `./gradlew :core:test` runs only the core tests.
   - `./gradlew lint` runs Android Lint.
   - `./gradlew assembleRelease` builds a signed arm64 APK.
-- **Signing:** a local keystore kept outside git. Its path and passwords come from `~/.gradle/gradle.properties`.
-- **Install:** copy the APK to the phone (USB, Google Drive or similar) and tap to install. Allow "install unknown apps" for the source app.
+- **Signing:** a local keystore kept outside git, created in Stage 0. Its path and passwords come from `~/.gradle/gradle.properties`.
+- **Install:** copy the APK to the phone (USB, Google Drive or similar) and tap to install. Allow "install unknown apps" for the source app. Each new APK installs over the old one and keeps the data.
 
-## 10. Content to be supplied
+## 10. Release stages
+
+Each stage ends with a signed APK that installs over the previous one. A stage is finished when its "done when" holds on the Redmi.
+
+| Stage | What it adds | Done when |
+|---|---|---|
+| **0. Setup** | Toolchain, Gradle project with `:app` and `:core`, the 暖金 theme, the release keystore, an empty app with the 4 tabs | A signed APK installs on the Redmi and opens. |
+| **1. Daily loop** | 功课 (add, edit, delete goals); the day screen (number box ↔ checkbox, the untick dialog, the progress ring turning into the drawn lotus); 日历 with 🪷, today's x/y and a plain dot for missed days, plus the streak and 本月圆满 N 天. All six tables (§6.1). | It can replace paper for daily use. |
+| **2. Reminders** | 设置 (first reminder time, interval, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
+| **3. Reasons** | Reason chips and note on missed days; red and grey dots; the catch-up sheet (on open and from the morning reminder); 原因管理 | Missed days get their reasons recorded. |
+| **4. Weekly report** | 周报 list and detail; the Sunday notification and its time setting | The Sunday report arrives and matches the calendar. |
+| **5. Lunar and wisdom** | Lunar labels, 初一 and 十五 highlights, the next 初一, special-date support (empty list), the 开示 sheet with placeholder quotes, 📿 and 换一句, a dark-mode check | v1 is feature-complete. |
+| **6. Export and import** | §3.10 | An export from the phone imports back exactly, and a broken file is refused. |
+| **7. Long-term goals** | §3.11, designed in its own spec after v1 has been in use | Defined in that spec. |
+
+## 11. Content to be supplied
 
 | Content | Format | Status |
 |---|---|---|
 | Words of wisdom (卢台长开示) | A list of quotes, Mandarin first | Placeholders until supplied |
 | Special dates | Lunar month/day (or solar date) + label | Empty until supplied |
-| Translations of UI, quotes and special dates | `values-<lang>/` copies | After v1 |
+| Translations of UI, quotes and special dates | `values-<lang>/` copies | Later |

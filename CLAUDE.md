@@ -10,36 +10,41 @@ The source of truth for behaviour is [`docs/superpowers/specs/2026-12-07-practic
 ./gradlew test             # all unit tests (run before every commit)
 ./gradlew lint             # Android Lint, including the translation checks (must pass)
 ./gradlew assembleRelease  # signed arm64 release APK
-./gradlew :backend:test    # backend / domain tests only (fast)
+./gradlew :core:test       # core tests only (fast)
 ```
 
 ## Stack
 
-- Kotlin, Jetpack Compose (Material 3), Room, DataStore, AlarmManager
-- `minSdk` 31, arm64 only, R8 code shrinking
-- **Keep the APK small (about 3–5 MB).** Ask the user before adding any new library.
+- Kotlin, Jetpack Compose (Material 3), Room, DataStore, AlarmManager, Navigation Compose
+- `minSdk` 33, compile/target SDK 36, arm64 only, R8 code shrinking. Package `dev.practicejournal`.
+- **Keep the APK small (about 3–5 MB).** The allowed libraries are listed in spec §5.1. Ask the user before adding any other library. No AppCompat.
 - No dependency-injection framework. Wiring goes in a hand-written `AppContainer`.
 - No network access, and no `INTERNET` permission.
 
 ## Architecture rules
 
-There are two Gradle modules: `frontend/` (`:app`) depends on `backend/` (`:core`), never the other way round.
+There are two Gradle modules: `app/` (`:app`) depends on `core/` (`:core`), never the other way round.
 
 ```
-backend/…/
-  api/             PUBLIC facade + plain models. The ONLY package the frontend may import.
-  application/     use cases implementing api/
-  domain/          pure Kotlin business rules: practice/, journal/, reflection/, calendar/, wisdom/, ports/
-  infrastructure/  Android implementations of domain/ports: room/, settings/, lunar/, alarms/, content/
-frontend/…/ui/     theme/, components/, calendar/, day/, weekly/, goals/, settings/, sheets/, navigation/
+core/…/core/
+  model/        plain data classes and codes (public)
+  rules/        pure Kotlin business rules (internal)
+  data/         Room, DataStore, lunar, special dates, export/import (internal)
+  *Repository   the public "server" the screens call: Goals, Days, Weeks, Reasons, Settings
+  Today.kt      today: Flow<LocalDate>, built on java.time.Clock
+app/…/
+  ui/           theme/, components/, calendar/, day/, weekly/, goals/, settings/, sheets/, navigation/
+  notify/       alarms, receivers, notifications
+  AppContainer.kt
 ```
 
-- **Dependency direction:** `infrastructure → domain ← application → api ← frontend`.
-- **`domain/` has no Android imports, ever.** It uses `java.time` and Kotlin only. Time comes from the `Clock` port.
-- **Every backend package except `api/` is `internal`.** Don't make things public to work around this. Add to `api/` instead.
-- **`api/` and `domain/` carry codes and IDs, never display text.** For example, `PracticeType.NIANJING` is mapped to text in the frontend.
+- **Flow:** Screen → ViewModel → repository → `data/` + `rules/`.
+- **`app` may use only the repositories and `model/`.** `rules/` and `data/` are `internal`. Don't make them public to work around this; add to a repository or `model/` instead.
+- **`rules/` has no Android imports, ever.** It uses `java.time` and Kotlin only. Today comes from a `java.time.Clock`.
+- **`core` carries codes and numbers, never display text.** For example, `PracticeType.NIANJING` and lunar (month, day, leap) are turned into text in `app`.
 - **Each screen has one ViewModel** next to it (`ui/day/DayScreen.kt` and `ui/day/DayViewModel.kt`). The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's functions.
-- **Store facts, derive status.** Only counts are stored. Ticks, lotus status, streaks and weekly summaries are always calculated in `domain/`.
+- **Store facts, derive status.** Only counts are stored. Ticks, lotus status, streaks, weekly summaries and reminder times are always calculated in `rules/`.
+- **Never lose data.** Room schemas are exported to `core/schemas/`. No destructive migrations. Every schema change ships with a migration and a migration test.
 
 ## Design system rules (no hardcoded colours)
 
@@ -53,11 +58,11 @@ frontend/…/ui/     theme/, components/, calendar/, day/, weekly/, goals/, sett
 
 - **No string literals in the UI.** Every user-visible string comes from `stringResource`, `pluralStringResource` or `getString`. This includes notifications, dialogs, default seed data and date formats.
 - **Files:**
-  - UI text: `frontend/src/main/res/values/strings_<feature>.xml`
-  - Content (quotes, special-date labels): `backend/src/main/res/values/content_*.xml`
+  - UI text: `app/src/main/res/values/strings_<feature>.xml`
+  - Content (quotes, special-date labels): `app/src/main/res/values/content_*.xml`
 - **Keys** are prefixed with their feature (`calendar_streak`, `day_missed`, `common_save`).
 - **Placeholders** are positional (`%1$d`). Plural forms use `<plurals>`.
-- **`values/` is Mandarin (zh-CN), the base and fallback language.** Other languages go in `values-<lang>/` and must have exactly the same keys. Lint (`MissingTranslation`) and the key-parity test enforce this.
+- **`values/` is Mandarin (zh-CN), the base and fallback language.** Other languages go in `values-<lang>/` and must have exactly the same keys. Lint (`MissingTranslation`, `ExtraTranslation`) enforces this.
 - **Full dates** are always written with the weekday through `common_date_with_weekday`, for example 12月4日（星期五）.
 - **When you add a key**, add it to every existing `values-*` folder in the same change.
 
@@ -71,21 +76,25 @@ frontend/…/ui/     theme/, components/, calendar/, day/, weekly/, goals/, sett
 - **Streak:** the consecutive lotus days back from yesterday, plus today if it's already a lotus.
 - **Weeks run Monday to Sunday.** The day ends at 00:00.
 - **Reasons** are stored per day as `{reasonId, label}` label snapshots. The weekly report groups by the stored label, so a renamed reason counts as a separate cause. A hidden reason disappears from the picker only. A missed day that becomes a lotus keeps its reasons, but they're hidden.
-- **Reminders:** the first time and the interval in hours come from settings (default 08:00, every 4 h). They repeat until before midnight, and only while today is incomplete. The catch-up prompt rides on the first reminder. Re-arm the alarms after a reboot, an app update and any settings change.
+- **Reminders:** the first time and the interval in hours come from settings (default 08:00, every 4 h). They repeat until before midnight, and only while today is incomplete. The catch-up prompt rides on the first reminder. Exact alarms use `USE_EXACT_ALARM` (no prompt, no fallback). Re-arm the alarms after a reboot, an app update, a time or timezone change, any settings change and an import.
 
 ## Testing
 
-- **Every domain rule gets JVM unit tests.** Write the test first.
-- **Use cases** are tested with in-memory fake ports.
-- **Room** gets a few database tests.
+- **Every rule in `rules/` gets JVM unit tests.** Write the test first.
+- **Repositories** are tested against an in-memory Room database through Robolectric, with a fixed clock.
+- **Export/import** gets a round-trip test (Stage 6). **Migrations** get a test each.
 - **UI** tests are reserved for the count↔checkbox sync, the catch-up sheet and the progress ring.
 - **`./gradlew test lint` must pass before any commit.**
 
-## Out of scope for v1 (do not build unless the user asks)
+## Release stages
+
+The app is built in stages (spec §10). Each stage ends with a signed APK that installs over the last one. Build only the current stage.
+
+0. Setup · 1. Daily loop · 2. Reminders · 3. Reasons · 4. Weekly report · 5. Lunar and wisdom · 6. Export and import · 7. Long-term goals (its own spec, written after v1 is in use; don't build it before then)
+
+Not planned (do not build unless the user asks):
 
 - The partial-day mark (bud)
-- JSON export and import
-- Sharing the export to other apps
 - Google backup
 - An English or other second-language UI. Keep the translation layer ready, but add no `values-en/`.
 
