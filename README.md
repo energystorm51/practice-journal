@@ -30,7 +30,7 @@ Versions follow [semantic versioning](https://semver.org/). Each stage is a mino
 brew install --cask temurin@17            # JDK 17
 brew install --cask android-commandlinetools
 export ANDROID_HOME="$HOME/Library/Android/sdk"   # add to ~/.zshrc
-sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-37.2" "build-tools;36.0.0"
 ```
 
 ## Build

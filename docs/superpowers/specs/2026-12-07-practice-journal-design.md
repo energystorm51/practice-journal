@@ -1,6 +1,6 @@
 # 功课本 (practice-journal): design spec
 
-- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder)
+- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2)
 - **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
@@ -43,7 +43,7 @@ v1 is built and installed in stages; see §10.
 ### Later ideas (do not build unless the user asks)
 
 - A partial-day mark, such as a bud, when some goals were met but not all
-- Google account backup (Android Auto Backup). The scope is to be explored first.
+- Google account backup (Android Auto Backup). The scope is to be explored first. Until then, the manifest keeps `android:allowBackup="true"` as a free safety net, but nothing relies on it: export (Stage 6) is the planned backup.
 - An English UI (`values-en/`), with translated quotes and special dates
 
 ### Not in scope
@@ -309,7 +309,7 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 - Kotlin, Jetpack Compose with Material 3
 - Room for the database, DataStore for settings
 - AlarmManager for exact alarms
-- **Minimum Android version:** API 33 (Android 13). **Target and compile SDK:** 36.
+- **Minimum Android version:** API 33 (Android 13). **Target SDK:** 36. **Compile SDK:** 37.2, because current AndroidX libraries need 37.1 or later to build. The compile SDK only decides which APIs the code can call; the target SDK decides runtime behaviour.
 - **APK:** arm64 only, R8 code shrinking. The target size is about 3–5 MB.
 - **Package name:** `dev.practicejournal`
 
@@ -491,7 +491,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 ## 9. Build and distribution
 
 - **Mac setup:**
-  - Homebrew JDK 17 and the Android command-line tools (SDK platform 36, build-tools)
+  - Homebrew JDK 17 and the Android command-line tools (SDK platform 37.2, build-tools)
   - A pinned Gradle wrapper
 - **Commands:**
   - `./gradlew test` runs all tests. `./gradlew :core:test` runs only the core tests.

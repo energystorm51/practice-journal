@@ -16,7 +16,7 @@ The source of truth for behaviour is [`docs/superpowers/specs/2026-12-07-practic
 ## Stack
 
 - Kotlin, Jetpack Compose (Material 3), Room, DataStore, AlarmManager, Navigation Compose
-- `minSdk` 33, compile/target SDK 36, arm64 only, R8 code shrinking. Package `dev.practicejournal`.
+- `minSdk` 33, target SDK 36, compile SDK 37.2, arm64 only, R8 code shrinking. Package `dev.practicejournal`.
 - **Keep the APK small (about 3–5 MB).** The allowed libraries are listed in spec §5.1. Ask the user before adding any other library. No AppCompat.
 - No dependency-injection framework. Wiring goes in a hand-written `AppContainer`.
 - No network access, and no `INTERNET` permission.

@@ -22,3 +22,7 @@ Planned versions (spec §10):
 | to be decided | 7. Long-term goals (its own spec) |
 
 ## [Unreleased]
+
+### Added
+
+- 功课本 installs on the phone and opens, as an empty app.
