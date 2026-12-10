@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Only the launch window and splash screen. Screen colours come from AppTheme in
+        Kotlin. These two values mirror the `background` role token (spec §4.7):
+        cream/50 here and umber/950 in values-night.
+    -->
+    <color name="window_background">#FFFBF0</color>
+
+    <style name="Theme.PracticeJournal" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+    </style>
+</resources>

@@ -26,3 +26,4 @@ Planned versions (spec §10):
 ### Added
 
 - 功课本 installs on the phone and opens, as an empty app.
+- The app opens in the 暖金 colours, and switches to dark colours when the phone is in dark mode.
