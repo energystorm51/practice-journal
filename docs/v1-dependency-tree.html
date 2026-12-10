@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>功课本 v1 dependency tree</title>
+<meta name="claude:search" content="A dependency tree of all the work needed to build version 1 of a small offline Android practice-tracking app, release stages 1 to 6. Gold goal nodes for each stage sit on the top row, green work items sit below, and upward arrows show what each item unlocks: solid arrows block, dotted arrows are nice to have. Click a stage or an item to highlight its whole chain. Also called a work breakdown structure, build roadmap or DAG.">
+<style>
+/* VOICE work: a technical build plan, calm and exact
+   IDEA a build-order chart drawn in the app's own 暖金 · 金莲 colours
+   PICTURE the layered dependency graph, gold stage goals on top, leaf-green work items below
+   COLOUR cream ground, umber ink, gold goals, leaf-green work items, stone arrows
+   TYPE system serif title as in the app, system sans labels
+   LAYOUT title and legend, stage buttons, full-width scrollable graph, notes; stacks on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#FFFBF0,#1C1710);--surface:light-dark(#FFFFFF,#2A2113);--ink:light-dark(#2A2113,#FBF3E3);--ink2:light-dark(#6B5D45,#C2B69E);--border:light-dark(#F0E4C8,#44382A);--gold:light-dark(#E0A526,#F2BE4A);--ongold:light-dark(#2A2113,#1C1710);--goldtext:light-dark(#8A5A00,#F5CD72);--goldsoft:light-dark(#FCEFC9,#4A3A18);--leafbg:light-dark(#E4F2E6,#1D3121);--leaf:light-dark(#4E9A5B,#7CC48A);--edge:light-dark(#857A66,#9A8E78);--hi:light-dark(#2A2113,#FBF3E3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;padding-bottom:12px}
+h1{font:700 clamp(28px,4vw,40px)/1.08 "Songti SC","Noto Serif SC","Noto Serif CJK SC",serif;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;max-width:66ch;color:var(--ink2)}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--ink2);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px;margin:6px 0 14px}
+.legend i{display:inline-block;vertical-align:-3px;margin-right:6px}
+.sw{width:30px;height:16px;border-radius:5px}
+.sw.g{background:var(--gold)}
+.sw.l{background:var(--leafbg);border:1.5px solid var(--leaf)}
+.ln{width:34px;height:0;border-top:2px solid var(--edge)}
+.ln.d{border-top:2.5px dotted var(--edge)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+.bar button:hover{border-color:var(--gold)}
+.bar button:focus-visible{outline:2px solid var(--goldtext);outline-offset:2px}
+.bar button[aria-pressed=true]{background:var(--goldsoft);border-color:var(--gold);font-weight:600}
+.bar .fit{margin-left:auto}
+.info{min-height:1.6em;margin:12px 0 0;font-size:15px}
+.info b{color:var(--goldtext)}
+.wrap{overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-top:12px;max-height:82vh}
+.wrap svg{display:block;margin:0 auto}
+.wrap.fitted{max-height:none}
+.wrap.fitted svg{width:100%;height:auto}
+svg text{font-family:system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+.nd{cursor:pointer}
+.nd rect{stroke-width:1.5}
+.nd.goal rect{fill:var(--gold);stroke:var(--gold)}
+.nd.goal text{fill:var(--ongold);font-weight:700;font-size:14px}
+.nd.leaf rect{fill:var(--leafbg);stroke:var(--leaf)}
+.nd.leaf text{fill:var(--ink);font-size:12.5px}
+.ed path{fill:none;stroke:var(--edge);stroke-width:1.5}
+.ed.dot path{stroke-dasharray:0.1 5;stroke-linecap:round;stroke-width:2.5}
+.ah{fill:var(--edge)}
+.ahh{fill:var(--hi)}
+svg.focus .nd:not(.on),svg.focus .ed:not(.on){opacity:.12}
+svg.focus .ed.on path{stroke:var(--hi);stroke-width:2}
+svg.focus .ed.dot.on path{stroke-width:3}
+svg.focus .nd.sel rect{stroke:var(--hi);stroke-width:3}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 36px;font-size:15px;color:var(--ink2);padding-top:4px}
+.notes p{margin:0}
+.notes b{color:var(--ink)}
+@media(max-width:600px){header{grid-template-columns:minmax(0,1fr)}.bar .fit{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.nd,.ed{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<div class="band">
+<header>
+<div>
+<h1>功课本 v1: everything that has to be built, and in what order</h1>
+<p class="lede">The six release stages are the gold goals on the top row. Each green item below is a piece of work, and every arrow points up from a piece of work to what it unlocks. The lowest rows are the foundations.</p>
+</div>
+<div class="stats" id="stats"></div>
+</header>
+<div class="legend">
+<span><i class="sw g"></i>Stage goal</span>
+<span><i class="sw l"></i>Work item</span>
+<span><i class="ln"></i>Blocking: needed first</span>
+<span><i class="ln d"></i>Nice to have, not blocking</span>
+</div>
+<div class="bar" id="bar" role="group" aria-label="Highlight a stage"></div>
+<p class="info" id="info" aria-live="polite"></p>
+<figure style="margin:0">
+<div class="wrap" id="wrap"><svg id="g" role="img" aria-label="Dependency tree: six stage goals on top, fed by work items below through blocking and nice-to-have arrows"></svg></div>
+</figure>
+</div>
+<div class="band notes" style="padding-top:0">
+<p><b>Stage 0 is the bottom row.</b> Setup work such as the toolchain, the Gradle project, the theme and signing isn't a goal here. It's the foundation every stage stands on. Stage 7 (long-term goals) isn't shown, because it gets its own design after v1.</p>
+<p><b>Indirect links are left out.</b> If A needs B and B needs C, there's no separate arrow from C to A. Click any item to light up everything it needs, below it, and everything it unlocks, above it.</p>
+<p><b>Stages still ship in order, 1 to 6.</b> The arrows show the real needs, so you can see how little some stages depend on each other. For example, Stage 5's lunar dates only need the calendar from Stage 1.</p>
+</div>
+<script>
+{
+const NODES=[
+{id:'G1',goal:1,label:'Stage 1 · Daily loop',deps:['s_goals','s_day','s_cal','f_sign','?t_ui1','?x_size']},
+{id:'G2',goal:1,label:'Stage 2 · Reminders',deps:['n_remind','n_cancel','n_rearm','s_settings','s_firstrun','?x_lock']},
+{id:'G3',goal:1,label:'Stage 3 · Reasons',deps:['s_dayreasons','s_dots','s_catchup','n_catchup','s_reasonmgmt','?t_ui2']},
+{id:'G4',goal:1,label:'Stage 4 · Weekly report',deps:['s_wlist','s_wdetail','n_weekly','s_wtime','?p_dayref']},
+{id:'G5',goal:1,label:'Stage 5 · Lunar & wisdom',deps:['l_cells','l_hl','l_next','w_sheet','x_dark','?c_content']},
+{id:'G6',goal:1,label:'Stage 6 · Export & import',deps:['e_ui','e_rearm','e_test']},
+{id:'f_tool',label:'Install JDK 17 + Android SDK',deps:[]},
+{id:'f_gradle',label:'Gradle project: :app + :core, version catalog',deps:['f_tool']},
+{id:'f_sign',label:'Release keystore + signed APK',deps:['f_gradle']},
+{id:'f_theme',label:'暖金 theme: palette, role tokens, type, shapes',deps:['f_gradle']},
+{id:'f_shell',label:'App shell: 4 tabs + navigation',deps:['f_theme']},
+{id:'f_strings',label:'strings_*.xml + translation lint as error',deps:['f_gradle']},
+{id:'f_test',label:'Test setup: JUnit, Robolectric',deps:['f_gradle']},
+{id:'f_container',label:'AppContainer wiring',deps:['f_gradle']},
+{id:'d_model',label:'model/: Goal, PracticeType, DayView',deps:['f_gradle']},
+{id:'d_db',label:'Room: all 6 tables, DAOs, schema export',deps:['f_gradle','f_test']},
+{id:'d_today',label:'Today.kt: today, ticking at 00:00',deps:['f_gradle']},
+{id:'d_settings',label:'SettingsRepository (DataStore)',deps:['f_gradle']},
+{id:'r_target',label:'rules: due goals + target history',deps:['d_model','f_test']},
+{id:'r_status',label:'rules: day status + count↔tick',deps:['r_target']},
+{id:'r_streak',label:'rules: streak',deps:['r_status']},
+{id:'r_delete',label:'rules: deletion date',deps:['d_model','f_test']},
+{id:'r_remind',label:'rules: reminder times for a day',deps:['d_model','f_test']},
+{id:'r_catch',label:'rules: catch-up list',deps:['r_status']},
+{id:'r_week',label:'rules: Mon–Sun weeks, summary, reasons by label',deps:['r_status']},
+{id:'p_goals',label:'GoalsRepository',deps:['d_db','r_target','r_delete']},
+{id:'p_days',label:'DaysRepository: day, month, streak, counts',deps:['d_db','r_status','r_streak','d_today']},
+{id:'p_reasons',label:'ReasonsRepository + seed defaults',deps:['d_db','f_strings']},
+{id:'p_dayref',label:'DaysRepository: save reasons + note',deps:['p_days','p_reasons']},
+{id:'p_weeks',label:'WeeksRepository',deps:['r_week','d_db']},
+{id:'c_lotus',label:'Drawn lotus + progress ring',deps:['f_theme']},
+{id:'c_count',label:'Count row: number box ↔ checkbox',deps:['f_theme']},
+{id:'c_chips',label:'Reason chips component',deps:['f_theme']},
+{id:'s_goals',label:'功课 screen: add, edit, delete',deps:['p_goals','f_shell','f_strings','f_container']},
+{id:'s_day',label:'Day screen + untick dialog',deps:['p_days','c_lotus','c_count','f_shell','f_strings','f_container']},
+{id:'s_cal',label:'日历 grid, streak, 本月圆满',deps:['p_days','c_lotus','f_shell','f_strings','f_container']},
+{id:'t_ui1',label:'UI tests: count↔checkbox, ring→lotus',deps:['s_day']},
+{id:'x_size',label:'APK size check (3–5 MB)',deps:['f_sign']},
+{id:'n_sched',label:'Exact-alarm scheduler (USE_EXACT_ALARM)',deps:['r_remind','d_settings','p_days']},
+{id:'n_remind',label:'Reminder notification x/y → today',deps:['n_sched','f_strings','s_day']},
+{id:'n_cancel',label:'Stop reminders once day is complete',deps:['n_sched','p_days']},
+{id:'n_rearm',label:'Re-arm: reboot, update, time, settings',deps:['n_sched']},
+{id:'s_settings',label:'设置: reminder time, interval, shortcuts',deps:['d_settings','f_shell','f_strings']},
+{id:'s_firstrun',label:'First-run guide: permission, 自启动, 省电策略',deps:['f_shell','f_strings']},
+{id:'x_lock',label:'Lock app in recents (phone tip)',deps:[]},
+{id:'s_dayreasons',label:'Day screen: 未圆满 reasons + note',deps:['s_day','p_dayref','c_chips']},
+{id:'s_dots',label:'Calendar red / grey dots',deps:['s_cal','p_dayref']},
+{id:'s_catchup',label:'Catch-up sheet on app open',deps:['r_catch','p_dayref','c_chips']},
+{id:'n_catchup',label:'Catch-up line on first reminder',deps:['n_remind','s_catchup']},
+{id:'s_reasonmgmt',label:'原因管理 screen',deps:['p_reasons','s_settings']},
+{id:'t_ui2',label:'UI test: catch-up sheet',deps:['s_catchup']},
+{id:'s_wlist',label:'周报 week list',deps:['p_weeks','f_shell','f_strings','f_container']},
+{id:'s_wdetail',label:'周报 week detail',deps:['p_weeks','f_shell','f_strings','f_container']},
+{id:'n_weekly',label:'Sunday notification → week detail',deps:['n_sched','s_wdetail']},
+{id:'s_wtime',label:'Weekly report time setting',deps:['s_settings','n_rearm']},
+{id:'l_icu',label:'Lunar dates (android.icu)',deps:['f_gradle']},
+{id:'l_names',label:'Lunar month + day names',deps:['f_strings']},
+{id:'l_cells',label:'Lunar labels: calendar + day title',deps:['l_icu','l_names','s_cal','s_day']},
+{id:'l_hl',label:'初一 / 十五 + special-date highlight',deps:['l_icu','s_cal']},
+{id:'l_next',label:'Next 初一 in calendar footer',deps:['l_icu','s_cal']},
+{id:'w_place',label:'Placeholder quotes',deps:['f_strings']},
+{id:'w_sheet',label:'开示 sheet: random quote, 换一句',deps:['s_cal','d_settings','w_place']},
+{id:'x_dark',label:'Dark-mode check, all screens',deps:['f_theme']},
+{id:'c_content',label:'Your quotes + special dates',deps:[]},
+{id:'e_export',label:'Export JSON (org.json, formatVersion)',deps:['d_db','d_settings']},
+{id:'e_import',label:'Import: check, preview, replace in one transaction',deps:['e_export']},
+{id:'e_ui',label:'设置: 导出数据 / 导入数据',deps:['s_settings','e_export','e_import']},
+{id:'e_rearm',label:'Re-arm alarms after import',deps:['e_import','n_rearm']},
+{id:'e_test',label:'Export → import round-trip test',deps:['e_import']}
+];
+const NW=180,GW=196,NH=62,DW=12,GAP=20,ROWGAP=58,M=24;
+const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
+let edges=[];
+for(const n of NODES)for(let d of n.deps){const dotted=d[0]==='?';if(dotted)d=d.slice(1);edges.push({from:d,to:n.id,dotted})}
+const solidUp={};
+for(const e of edges)if(!e.dotted)(solidUp[e.from]??=[]).push(e.to);
+const reachAvoiding=(a,b)=>{const seen=new Set(),st=(solidUp[a]||[]).filter(t=>t!==b);while(st.length){const x=st.pop();if(x===b)return true;if(seen.has(x))continue;seen.add(x);st.push(...(solidUp[x]||[]))}return false};
+edges=edges.filter(e=>e.dotted||!reachAvoiding(e.from,e.to));
+const ups={},downs={};
+for(const e of edges){(ups[e.from]??=[]).push(e);(downs[e.to]??=[]).push(e)}
+const L={};
+const lay=id=>{if(id in L)return L[id];if(byId[id].goal)return L[id]=0;return L[id]=1+Math.max(...(ups[id]||[]).map(e=>lay(e.to)))};
+NODES.forEach(n=>lay(n.id));
+const D0=Math.max(...Object.values(L));
+for(let pass=0;pass<4;pass++){const cnt=Array(D0+1).fill(0);NODES.forEach(n=>{if(!n.goal)cnt[L[n.id]]++});NODES.slice().sort((a,b)=>L[a.id]-L[b.id]).forEach(n=>{if(n.goal)return;const lo=1+Math.max(...ups[n.id].map(e=>L[e.to]));const dd=(downs[n.id]||[]);if(!dd.length)return;const hi=Math.min(...dd.map(e=>L[e.from]))-1;let bestL=L[n.id];cnt[bestL]--;for(let l=lo;l<=hi;l++)if(cnt[l]<cnt[bestL]-1)bestL=l;cnt[bestL]++;L[n.id]=bestL})}
+const items={};
+NODES.forEach(n=>items[n.id]={id:n.id,layer:L[n.id],w:n.goal?GW:NW});
+const upN={},loN={};
+let dc=0;
+for(const e of edges){e.chain=[e.from];for(let l=L[e.from]-1;l>L[e.to];l--){const id='~'+dc++;items[id]={id,layer:l,w:DW,dummy:1};e.chain.push(id)}e.chain.push(e.to);for(let i=0;i<e.chain.length-1;i++){(upN[e.chain[i]]??=[]).push(e.chain[i+1]);(loN[e.chain[i+1]]??=[]).push(e.chain[i])}}
+const depth=Math.max(...Object.values(L));
+let rows=Array.from({length:depth+1},()=>[]);
+Object.values(items).forEach(it=>rows[it.layer].push(it.id));
+const bary=(row,ref,nb)=>{const pos=new Map(ref.map((id,i)=>[id,i/Math.max(1,ref.length-1)]));return row.map((id,i)=>{const p=(nb[id]||[]).map(x=>pos.get(x)).filter(x=>x!==undefined);return[id,p.length?p.reduce((a,b)=>a+b,0)/p.length:i/Math.max(1,row.length-1),i]}).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(a=>a[0])};
+const crossings=rs=>{let c=0;for(let l=1;l<rs.length;l++){const pu=new Map(rs[l-1].map((id,i)=>[id,i]));const s=[];rs[l].forEach((id,i)=>(upN[id]||[]).forEach(u=>s.push([i,pu.get(u)])));for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++)if((s[i][0]-s[j][0])*(s[i][1]-s[j][1])<0)c++}return c};
+let best=rows.map(r=>r.slice()),bestC=crossings(rows);
+for(let it=0;it<24;it++){for(let l=1;l<=depth;l++)rows[l]=bary(rows[l],rows[l-1],upN);for(let l=depth-1;l>=1;l--)rows[l]=bary(rows[l],rows[l+1],loN);const c=crossings(rows);if(c<bestC){bestC=c;best=rows.map(r=>r.slice())}}
+rows=best;
+const X={};
+rows.forEach(r=>{let x=0;r.forEach(id=>{X[id]=x+items[id].w/2;x+=items[id].w+GAP})});
+const sep=(a,b)=>(items[a].w+items[b].w)/2+(items[a].dummy||items[b].dummy?6:GAP);
+const place=(r,want)=>{const o=[0];for(let i=1;i<r.length;i++)o[i]=o[i-1]+sep(r[i-1],r[i]);const bl=[];r.forEach((id,i)=>{bl.push({v:want[i]-o[i],n:1});while(bl.length>1&&bl[bl.length-2].v>bl[bl.length-1].v){const b=bl.pop(),a=bl.pop();bl.push({v:(a.v*a.n+b.v*b.n)/(a.n+b.n),n:a.n+b.n})}});let i=0;for(const b of bl)for(let k=0;k<b.n;k++,i++)X[r[i]]=b.v+o[i]};
+rows.forEach(r=>place(r,r.map(id=>X[id])));
+for(let it=0;it<80;it++){const order=it%2?[...rows.keys()].reverse():[...rows.keys()];for(const l of order){const r=rows[l];place(r,r.map(id=>{const ns=[...(upN[id]||[]),...(loN[id]||[])];if(!ns.length)return X[id];const wt=n=>items[n].dummy||items[id].dummy?3:1;let s=0,t=0;ns.forEach(n=>{s+=X[n]*wt(n);t+=wt(n)});return s/t}))}}
+const minX=Math.min(...Object.values(items).map(it=>X[it.id]-it.w/2));
+Object.keys(X).forEach(id=>X[id]+=M-minX);
+const W=Math.max(...Object.values(items).map(it=>X[it.id]+it.w/2))+M;
+const Y=id=>M+items[id].layer*(NH+ROWGAP)+NH/2;
+const H=M*2+depth*(NH+ROWGAP)+NH;
+const portTop={},portBot={};
+for(const id in byId){const out=(ups[id]||[]).slice().sort((a,b)=>X[a.chain[1]]-X[b.chain[1]]);const st=Math.min(14,items[id].w*.7/Math.max(1,out.length));out.forEach((e,i)=>e.x0=X[id]+(i-(out.length-1)/2)*st);const inn=(downs[id]||[]).slice().sort((a,b)=>X[a.chain[a.chain.length-2]]-X[b.chain[b.chain.length-2]]);const sb=Math.min(14,items[id].w*.7/Math.max(1,inn.length));inn.forEach((e,i)=>e.x1=X[id]+(i-(inn.length-1)/2)*sb)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CJK=/[⺀-鿿　-〿＀-￯]/;
+const wrap=(s,max,fs)=>{const toks=s.match(/[⺀-鿿　-〿＀-￯]|[^\s⺀-鿿　-〿＀-￯]+\s*|\s+/g)||[];const tw=t=>[...t].reduce((a,c)=>a+(CJK.test(c)?fs:fs*.58),0);const lines=[];let cur='';for(const t of toks){if(cur.trim()&&tw((cur+t).trimEnd())>max){lines.push(cur.trimEnd());cur=t.trimStart()}else cur+=t}if(cur.trim())lines.push(cur.trimEnd());return lines};
+const curve=(a,b)=>{const m=(a.y+b.y)/2;return`C${a.x},${m} ${b.x},${m} ${b.x},${b.y}`};
+let out=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="ahh" d="M0,0L10,5L0,10z"/></marker></defs><g>`;
+edges.forEach((e,k)=>{const c=e.chain;let d=`M${e.x0},${Y(c[0])-NH/2}`;let p={x:e.x0,y:Y(c[0])-NH/2};for(let i=1;i<c.length-1;i++){const b={x:X[c[i]],y:Y(c[i])+NH/2};d+=curve(p,b);d+=`L${b.x},${Y(c[i])-NH/2}`;p={x:b.x,y:Y(c[i])-NH/2}}d+=curve(p,{x:e.x1,y:Y(c[c.length-1])+NH/2+1});out+=`<g class="ed${e.dotted?' dot':''}" data-k="${k}"><path d="${d}" marker-end="url(#ah)"/></g>`});
+out+='</g><g>';
+NODES.forEach(n=>{const x=X[n.id]-items[n.id].w/2,y=Y(n.id)-NH/2,w=items[n.id].w,fs=n.goal?14:12.5,lh=fs+3;const ls=wrap(n.label,w-18,fs).slice(0,3);const ty=Y(n.id)-(ls.length-1)*lh/2+fs*.35;out+=`<g class="nd ${n.goal?'goal':'leaf'}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}"><rect x="${x}" y="${y}" width="${w}" height="${NH}" rx="10"/><text text-anchor="middle">${ls.map((l,i)=>`<tspan x="${X[n.id]}" y="${ty+i*lh}">${esc(l)}</tspan>`).join('')}</text></g>`});
+out+='</g>';
+const svg=document.getElementById('g');
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+svg.innerHTML=out;
+{const wr=document.getElementById('wrap');const go=()=>{wr.scrollLeft=Math.max(0,X.G1-GW/2-40)};requestAnimationFrame(go)}
+const walk=(id,dir,solidOnly)=>{const seen=new Set([id]),st=[id];while(st.length){const x=st.pop();for(const e of(dir==='down'?downs[x]:ups[x])||[]){if(solidOnly&&e.dotted)continue;const y=dir==='down'?e.from:e.to;if(!seen.has(y)){seen.add(y);st.push(y)}}}return seen};
+const leaves=NODES.filter(n=>!n.goal).length;
+const stats=[[leaves,'work items'],[edges.filter(e=>!e.dotted).length,'blocking links'],[edges.filter(e=>e.dotted).length,'nice-to-have links'],[depth,'levels deep']];
+document.getElementById('stats').innerHTML=stats.map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+const info=document.getElementById('info');
+const DEFAULT='Pick a stage, or click any item, to light up its chain.';
+info.textContent=DEFAULT;
+let pinned=null;
+const nodeEls=[...svg.querySelectorAll('.nd')],edgeEls=[...svg.querySelectorAll('.ed')];
+const bar=document.getElementById('bar');
+const goals=NODES.filter(n=>n.goal);
+bar.innerHTML=`<button type="button" data-s="" aria-pressed="true">All</button>`+goals.map(g=>`<button type="button" data-s="${g.id}" aria-pressed="false">${esc(g.label.split(' · ')[0])}</button>`).join('')+`<button type="button" class="fit" id="fit" aria-pressed="false">Fit to width</button>`;
+const show=id=>{bar.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===(id&&byId[id].goal?id:'')||(!id&&b.dataset.s===''))));if(!id){svg.classList.remove('focus');nodeEls.forEach(n=>n.classList.remove('on','sel'));edgeEls.forEach(e=>{e.classList.remove('on');e.firstChild.setAttribute('marker-end','url(#ah)')});info.textContent=DEFAULT;return}
+const dn=walk(id,'down'),upS=walk(id,'up');
+svg.classList.add('focus');
+nodeEls.forEach(n=>{const k=n.dataset.id;n.classList.toggle('on',dn.has(k)||upS.has(k));n.classList.toggle('sel',k===id)});
+edgeEls.forEach(el=>{const e=edges[+el.dataset.k];const on=(dn.has(e.from)&&dn.has(e.to))||(upS.has(e.from)&&upS.has(e.to));el.classList.toggle('on',on);el.firstChild.setAttribute('marker-end',on?'url(#ahh)':'url(#ah)')});
+const n=byId[id];
+if(n.goal){const all=dn.size-1,block=walk(id,'down',true).size-1;info.innerHTML=`<b>${esc(n.label)}</b> rests on ${all} work items: ${block} blocking, ${all-block} nice to have only.`}
+else{const gs=goals.filter(g=>upS.has(g.id)).map(g=>g.label.split(' · ')[0]);const gb=goals.filter(g=>walk(id,'up',true).has(g.id)).map(g=>g.label.split(' · ')[0]);info.innerHTML=`<b>${esc(n.label)}</b> needs ${dn.size-1} item${dn.size===2?'':'s'} first. ${gb.length?'It blocks '+esc(gb.join(', ')):'It blocks no stage'}${gs.length>gb.length?' and helps '+esc(gs.filter(x=>!gb.includes(x)).join(', ')):''}.`}};
+const hover=matchMedia('(hover:hover)').matches;
+nodeEls.forEach(el=>{const id=el.dataset.id;el.addEventListener('click',ev=>{ev.stopPropagation();pinned=pinned===id?null:id;show(pinned)});el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pinned=pinned===id?null:id;show(pinned)}});if(hover){el.addEventListener('mouseenter',()=>{if(!pinned)show(id)});el.addEventListener('mouseleave',()=>{if(!pinned)show(null)})}});
+svg.addEventListener('click',()=>{pinned=null;show(null)});
+bar.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='fit'){const w=document.getElementById('wrap');const on=w.classList.toggle('fitted');b.setAttribute('aria-pressed',String(on));return}pinned=b.dataset.s||null;show(pinned)});
+}
+</script>
+</body>
+</html>
