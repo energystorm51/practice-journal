@@ -46,13 +46,15 @@ internal fun AppColors.toColorScheme(): ColorScheme {
         primaryContainer = accentContainer,
         onPrimaryContainer = textPrimary,
         inversePrimary = accent,
-        // The tab bar's selected-item pill reads secondaryContainer.
-        secondary = accent,
-        onSecondary = onAccent,
+        // Material draws some text in secondary and tertiary, such as the selected tab's
+        // label, so they take accentText: gold is never used for text (spec §4.7).
+        // The tab bar's selected pill reads secondaryContainer.
+        secondary = accentText,
+        onSecondary = surface,
         secondaryContainer = accentContainer,
         onSecondaryContainer = textPrimary,
-        tertiary = accent,
-        onTertiary = onAccent,
+        tertiary = accentText,
+        onTertiary = surface,
         tertiaryContainer = accentContainer,
         onTertiaryContainer = textPrimary,
         background = background,
