@@ -1,6 +1,6 @@
 # 功课本 (practice-journal): design spec
 
-- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2)
+- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception)
 - **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
@@ -285,7 +285,7 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 
 - `statusMissing` and `specialDate` share a value today but are separate tokens, so either can change alone.
 - **Gold is never used for text.** `accent` on `background` is under 3:1, so gold-coloured text uses `accentText`. Text on an `accent` fill uses `onAccent`, not white.
-- **Contrast:** body text reaches at least 4.5:1, and marks and control borders at least 3:1, in both light and dark.
+- **Contrast:** body text reaches at least 4.5:1, and marks and control borders at least 3:1, in both light and dark. **One accepted exception:** in light mode, `accent` (gold/500) is about 2.2:1 on `surface` and `background`. It is kept for the 暖金 look, because every gold mark comes with something that carries its meaning: the progress ring with its "met / total" figure, today's outline with the x/y figure in the cell, and a ticked checkbox with its `onAccent` tick (7:1). Gold must never be the only sign of a state.
 - **Material 3 mapping:** `background`, `surface`, `textPrimary` → `onBackground` and `onSurface`, `accent` → `primary`, `onAccent` → `onPrimary`, `accentContainer` → `primaryContainer`, `border` → `outline`, and `specialDate` → `error`. Built-in buttons, checkboxes and sheets then follow the theme without extra styling. The other tokens are reached through `AppTheme.colors`.
 
 **Type.** No fonts are bundled, to keep the APK small. Headings use `FontFamily.Serif`, which is Noto Serif CJK on Android, and the rest uses the system sans.

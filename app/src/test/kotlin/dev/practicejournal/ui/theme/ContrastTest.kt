@@ -16,7 +16,7 @@ class ContrastTest {
         return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
     }
 
-    private fun check(theme: String, colors: AppColors) {
+    private fun check(theme: String, colors: AppColors, goldMarks: Boolean) {
         val text = 4.5
         val mark = 3.0
         val pairs = with(colors) {
@@ -36,7 +36,14 @@ class ContrastTest {
                 Triple("lotusLeaf on surface", lotusLeaf to surface, mark),
                 Triple("statusRecorded on surface", statusRecorded to surface, mark),
                 Triple("statusMissing on surface", statusMissing to surface, mark),
-            )
+            ) + if (goldMarks) {
+                listOf(
+                    Triple("accent on surface", accent to surface, mark),
+                    Triple("accent on background", accent to background, mark),
+                )
+            } else {
+                emptyList()
+            }
         }
         val failures = pairs.mapNotNull { (name, colorsPair, minimum) ->
             val ratio = contrast(colorsPair.first, colorsPair.second)
@@ -45,9 +52,11 @@ class ContrastTest {
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
+    // Light-mode gold marks are about 2.2:1, an exception the spec accepts (§4.7, Contrast):
+    // every gold mark comes with text or a tick that carries its meaning.
     @Test
-    fun lightTokensMeetContrast() = check("light", LightAppColors)
+    fun lightTokensMeetContrast() = check("light", LightAppColors, goldMarks = false)
 
     @Test
-    fun darkTokensMeetContrast() = check("dark", DarkAppColors)
+    fun darkTokensMeetContrast() = check("dark", DarkAppColors, goldMarks = true)
 }
