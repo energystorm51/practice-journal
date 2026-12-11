@@ -27,3 +27,4 @@ Planned versions (spec §10):
 
 - 功课本 installs on the phone and opens, as an empty app.
 - The app opens in the 暖金 colours, and switches to dark colours when the phone is in dark mode.
+- Four tabs along the bottom: 日历, 周报, 功课 and 设置. Each one is empty for now.

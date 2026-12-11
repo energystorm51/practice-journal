@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
     <string name="common_app_name">功课本</string>
+    <!-- Shown on a tab whose screen isn't built yet. -->
+    <string name="common_coming_soon">即将推出</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
+    <!-- The tab label and the screen's title. -->
+    <string name="settings_title">设置</string>
+</resources>
