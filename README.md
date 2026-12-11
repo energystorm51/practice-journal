@@ -41,7 +41,14 @@ sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-37.2" 
 ./gradlew assembleRelease  # signed APK → app/build/outputs/apk/release/
 ```
 
-Release signing reads its keystore settings from `~/.gradle/gradle.properties`, which is never committed:
+Release signing needs a keystore, created once, outside the repo:
+
+```bash
+mkdir -p ~/keys && keytool -genkeypair -v -keystore ~/keys/practice-journal.jks \
+  -alias practice-journal -keyalg RSA -keysize 4096 -validity 36500
+```
+
+The build reads its settings from `~/.gradle/gradle.properties`, which is never committed. Without them, debug builds, tests and lint still work, and `assembleRelease` stops and names what's missing:
 
 ```properties
 PJ_KEYSTORE=/Users/<you>/keys/practice-journal.jks
