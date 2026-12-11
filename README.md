@@ -52,6 +52,26 @@ PJ_KEY_PASSWORD=…
 
 Keep the keystore safe. A new version of the app installs over the old one only if it's signed with the same key. If the key is lost, the old app has to be uninstalled before the new one can be installed, and uninstalling deletes all data on the phone.
 
+## Try it on the Mac first (emulator)
+
+The Android Emulator runs Android 16 (arm64, like the Redmi) in a virtual machine on the Mac. Docker can't do this on macOS. One-time setup:
+
+```bash
+sdkmanager --sdk_root="$ANDROID_HOME" "emulator" "cmdline-tools;latest" "system-images;android-36;google_apis;arm64-v8a"
+echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+  -n practice-journal -k "system-images;android-36;google_apis;arm64-v8a" -d pixel_9_pro
+```
+
+Each time:
+
+```bash
+"$ANDROID_HOME/emulator/emulator" -avd practice-journal &   # opens a phone window
+./gradlew installDebug                                       # build and install the app on it
+adb shell cmd uimode night yes                               # dark mode (no to switch back)
+```
+
+The app is then in the emulator's app drawer as 功课本. The debug build is only for the emulator: the phone gets the signed release APK, and a debug build signed with a different key couldn't update it anyway. HyperOS's notification and battery limits can only be tested on the Redmi.
+
 ## Install on the phone
 
 1. Copy the `.apk` to the phone, for example through Google Drive, email or a USB cable.
