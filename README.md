@@ -100,7 +100,7 @@ HyperOS closes background apps aggressively. Without these settings, reminders m
 | What | Where |
 |---|---|
 | Words of wisdom | `app/src/main/res/values/content_wisdom.xml` (Mandarin) |
-| Special dates (labels) | `app/src/main/res/values/content_special_dates.xml`; the dates themselves go in `core/.../data/` |
+| Special dates (labels) | `app/src/main/res/values/content_special_dates.xml`; the dates themselves go in `core/.../lunar/data/` |
 | UI text | `app/src/main/res/values/strings_<feature>.xml` |
 | Another language | Copy the files into `values-<lang>/` (for example `values-en/`) and translate them |
 

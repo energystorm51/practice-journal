@@ -1,4 +1,4 @@
-package dev.practicejournal.ui.navigation
+package dev.practicejournal.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes

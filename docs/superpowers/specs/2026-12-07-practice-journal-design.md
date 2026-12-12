@@ -1,6 +1,6 @@
 # 功课本 (practice-journal): design spec
 
-- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception, post-v1 backlog)
+- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception, post-v1 backlog, feature folders)
 - **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
@@ -257,7 +257,7 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 
 Colours have **two layers**. Screens and components use only **role tokens**, which are named by their job, not their colour, so the names stay true in dark mode. Role tokens point at **primitives**, which are the only place hex values appear.
 
-**Layer 1: primitives.** These are private to `ui/theme/`. Each is named by hue and step, and a lower number is lighter.
+**Layer 1: primitives.** These are private to `theme/`. Each is named by hue and step, and a lower number is lighter.
 
 | Family | Steps |
 |---|---|
@@ -347,28 +347,49 @@ practice-journal/
 ```
 
 - `app` depends on `core`, and never the other way round.
-- In `core`, only the **repositories** and `model/` are public. `rules/` and `data/` are `internal`, so the compiler stops screens from reaching the database or the rule functions directly.
+- **Both modules are organised by feature.** In `app` a feature is a screen (calendar, day, goals). In `core` a feature is an area of data (goals, days, reasons), because several screens share the same data.
+- **Inside a `core` feature, the layers are folders:** `model/`, `rules/` and `data/`, next to the feature's repository.
+- In `core`, only the **repositories** and `model/` are public. `rules/` and `data/` are `internal`, so the compiler stops screens from reaching the database or the rule functions directly. Kotlin's `internal` is per module, which is why the module line stays even though folders are by feature.
 
 ### 5.3 Core (`:core`)
 
 ```
 core/src/main/kotlin/dev/practicejournal/core/
-  model/           plain data classes and codes: Goal, PracticeType, DayView, MonthView,
-                   WeekSummary, Reason, Settings, LunarDate, SpecialDate
-  rules/           pure Kotlin (java.time only, no Android imports): day status, streak,
-                   target lookup, deletion date, week summary, reminder times for a day,
-                   catch-up list
-  data/            Room entities, DAOs and database; DataStore settings;
-                   lunar dates (android.icu); the special-dates list; export/import (Stage 6)
-  GoalsRepository.kt
-  DaysRepository.kt
-  WeeksRepository.kt
-  ReasonsRepository.kt
-  SettingsRepository.kt
+  goals/
+    GoalsRepository.kt
+    model/         Goal, PracticeType
+    rules/         target lookup, deletion date
+    data/          goal and goal_target entities and DAO
+  days/
+    DaysRepository.kt
+    model/         DayView, MonthView
+    rules/         day status, streak, catch-up list
+    data/          day and count entities and DAO
+  weeks/
+    WeeksRepository.kt
+    model/         WeekSummary
+    rules/         week summary
+  reasons/
+    ReasonsRepository.kt
+    model/         Reason
+    data/          reason entities and DAO
+  settings/
+    SettingsRepository.kt
+    model/         Settings
+    data/          DataStore settings
+  reminders/
+    rules/         reminder times for a day (read through a repository, chosen in Stage 2)
+  lunar/
+    model/         LunarDate, SpecialDate
+    data/          lunar dates (android.icu), the special-dates list
+  backup/          export and import (Stage 6), used by SettingsRepository
+  database/        the one Room database and its migrations, shared by every feature
   Today.kt         today: Flow<LocalDate>, emits again at 00:00, built on java.time.Clock
 ```
 
-- **The repositories are the "server".** Each one loads rows from `data/`, passes them to `rules/`, and returns `model/` objects. Reads are `Flow`s, so screens update by themselves when data changes.
+- **A feature folder holds only what that feature owns.** Features may use each other inside `core`: a rule can call another feature's rule or read its `model/`, and a repository can read another feature's DAO. `rules/` never reaches into `data/`.
+- **A folder appears only when it has a file.** `weeks/` has no `data/` because it reads the days and reasons tables.
+- **The repositories are the "server".** Each one loads rows from `data/` folders, passes them to `rules/`, and returns `model/` objects. Reads are `Flow`s, so screens update by themselves when data changes.
 - **`core` carries codes and numbers, never display text.** `PracticeType.NIANJING`, a lunar date as (month, day, leap), and special dates as codes are all turned into text by `app`.
 - **Today's date** comes from a `java.time.Clock` passed into the repositories, so tests can fix it.
 
@@ -386,18 +407,18 @@ core/src/main/kotlin/dev/practicejournal/core/
 app/src/main/kotlin/dev/practicejournal/
   MainActivity.kt
   AppContainer.kt  creates the database and the repositories, nothing else
-  ui/
-    theme/         Palette.kt (private primitives), Color.kt (AppColors role tokens, light + dark),
-                   Type.kt, Shape.kt, AppTheme (see §4.7)
-    components/    LotusIcon, ProgressRing, CountRow, ReasonChips, DateTitle, LunarLabel
-    calendar/      CalendarScreen + CalendarViewModel
-    day/           DayScreen + DayViewModel
-    weekly/        WeeklyListScreen, WeeklyDetailScreen + ViewModels
-    goals/         GoalsScreen, GoalEditSheet + GoalsViewModel
-    settings/      SettingsScreen, ReasonsEditScreen + ViewModels
-    sheets/        WisdomSheet, MissedDaysSheet
-    navigation/    bottom tabs + routes (Navigation Compose)
+  calendar/        CalendarScreen + CalendarViewModel, and the calendar's own components
+  day/             DayScreen + DayViewModel, ProgressRing, CountRow
+  weekly/          WeeklyListScreen, WeeklyDetailScreen + ViewModels
+  goals/           GoalsScreen, GoalEditSheet + GoalsViewModel
+  settings/        SettingsScreen, ReasonsEditScreen + ViewModels
+  catchup/         MissedDaysSheet + its ViewModel
+  wisdom/          WisdomSheet
   notify/          alarm scheduling, boot/update/time-change receivers, notification building
+  navigation/      bottom tabs + routes (Navigation Compose)
+  components/      components used by two or more features: LotusIcon, ReasonChips, DateTitle, LunarLabel
+  theme/           Palette.kt (private primitives), Color.kt (AppColors role tokens, light + dark),
+                   Type.kt, Shape.kt, Spacing.kt, AppTheme (see §4.7)
 app/src/main/res/
   values/          Mandarin (base language): strings_*.xml per feature, content_*.xml
   values-night/    dark window and splash background only (screen colours come from AppColors)
@@ -405,9 +426,10 @@ app/src/main/res/
   xml/             locales_config.xml
 ```
 
+- **A component lives in the one feature that uses it.** It moves to `components/` when a second feature needs it.
 - **The flow for each screen:** Screen → ViewModel → repository. The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's action functions.
-- **Notifications:** *when* reminders fire is a rule in `core/rules/`. `app/notify/` asks the repositories for those times and today's progress, sets the alarms and builds the notifications.
-- **Theme tokens:** screens and components read colours, type and shapes only through `AppTheme` (`AppTheme.colors.lotusPetal`, `MaterialTheme.colorScheme.primary`). No hex values and no primitives outside `ui/theme/`. Dark mode swaps the `AppColors` instance by `isSystemInDarkTheme()`.
+- **Notifications:** *when* reminders fire is a rule in `core`'s `reminders/rules/`. `app/notify/` asks the repositories for those times and today's progress, sets the alarms and builds the notifications.
+- **Theme tokens:** screens and components read colours, type and shapes only through `AppTheme` (`AppTheme.colors.lotusPetal`, `MaterialTheme.colorScheme.primary`). No hex values and no primitives outside `theme/`. Dark mode swaps the `AppColors` instance by `isSystemInDarkTheme()`.
 
 ### 5.5 Translation layer
 
@@ -464,7 +486,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 - **Goals due on date d:** `startDate ≤ d` and (`deletedDate` is null or `d < deletedDate`), each with its target from the history.
 - **Goal done:** `count ≥ target`. A missing row means a count of 0.
-- **DayStatus, Streak, WeekSummary, catch-up list, reminder times:** worked out in `core/rules/` from the above.
+- **DayStatus, Streak, WeekSummary, catch-up list, reminder times:** worked out in the `rules/` folders of `core` from the above.
 
 ## 7. Error handling and edge cases
 
@@ -479,7 +501,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 ## 8. Testing
 
-- **`core/rules/`:** JVM unit tests, written test-first, most of the test suite. They cover:
+- **`rules/` in `core`:** JVM unit tests, written test-first, most of the test suite. They cover:
   - day status
   - streaks, including midnight and editing a past day into a lotus
   - target history

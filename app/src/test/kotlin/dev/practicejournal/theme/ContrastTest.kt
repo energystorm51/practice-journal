@@ -1,4 +1,4 @@
-package dev.practicejournal.ui.theme
+package dev.practicejournal.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance

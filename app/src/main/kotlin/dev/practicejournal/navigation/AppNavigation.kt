@@ -1,4 +1,4 @@
-package dev.practicejournal.ui.navigation
+package dev.practicejournal.navigation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -20,11 +20,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import dev.practicejournal.ui.calendar.CalendarScreen
-import dev.practicejournal.ui.goals.GoalsScreen
-import dev.practicejournal.ui.settings.SettingsScreen
-import dev.practicejournal.ui.theme.AppTheme
-import dev.practicejournal.ui.weekly.WeeklyListScreen
+import dev.practicejournal.calendar.CalendarScreen
+import dev.practicejournal.goals.GoalsScreen
+import dev.practicejournal.settings.SettingsScreen
+import dev.practicejournal.theme.AppTheme
+import dev.practicejournal.weekly.WeeklyListScreen
 
 /** The app's frame: the bottom tabs and the screen above them. 日历 is home. */
 @Composable

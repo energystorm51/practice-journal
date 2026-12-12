@@ -1,4 +1,4 @@
-package dev.practicejournal.ui.components
+package dev.practicejournal.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import dev.practicejournal.ui.theme.AppTheme
+import dev.practicejournal.theme.AppTheme
 
 /** A stand-in body for a tab whose screen arrives in a later stage. */
 @Composable

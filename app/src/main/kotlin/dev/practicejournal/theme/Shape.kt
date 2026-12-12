@@ -1,4 +1,4 @@
-package dev.practicejournal.ui.theme
+package dev.practicejournal.theme
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape

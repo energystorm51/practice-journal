@@ -1,4 +1,4 @@
-package dev.practicejournal.ui.theme
+package dev.practicejournal.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf

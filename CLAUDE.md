@@ -23,34 +23,41 @@ The source of truth for behaviour is [`docs/superpowers/specs/2026-12-07-practic
 
 ## Architecture rules
 
-There are two Gradle modules: `app/` (`:app`) depends on `core/` (`:core`), never the other way round.
+There are two Gradle modules: `app/` (`:app`) depends on `core/` (`:core`), never the other way round. **Both are organised by feature** (spec §5.2–5.4). In `app` a feature is a screen; in `core` it's an area of data, because screens share data.
 
 ```
 core/…/core/
-  model/        plain data classes and codes (public)
-  rules/        pure Kotlin business rules (internal)
-  data/         Room, DataStore, lunar, special dates, export/import (internal)
-  *Repository   the public "server" the screens call: Goals, Days, Weeks, Reasons, Settings
+  goals/ days/ weeks/ reasons/ settings/ reminders/ lunar/
+    <Feature>Repository.kt   the public "server" the screens call
+    model/                   plain data classes and codes (public)
+    rules/                   pure Kotlin business rules (internal)
+    data/                    Room entities and DAOs, DataStore (internal)
+  backup/       export/import, Stage 6 (internal)
+  database/     the one Room database and its migrations (internal)
   Today.kt      today: Flow<LocalDate>, built on java.time.Clock
 app/…/
-  ui/           theme/, components/, calendar/, day/, weekly/, goals/, settings/, sheets/, navigation/
+  calendar/ day/ weekly/ goals/ settings/ catchup/ wisdom/   one folder per screen: Screen, ViewModel, its own components
   notify/       alarms, receivers, notifications
+  navigation/   tabs and routes
+  components/   components used by two or more features
+  theme/        the design system
   AppContainer.kt
 ```
 
 - **Flow:** Screen → ViewModel → repository → `data/` + `rules/`.
+- **A feature folder has only the layer folders it needs.** Features in `core` may use each other's rules, models and DAOs; `rules/` never reaches into `data/`. A component used by one screen lives in that screen's folder, and moves to `components/` when a second one needs it.
 - **`app` may use only the repositories and `model/`.** `rules/` and `data/` are `internal`. Don't make them public to work around this; add to a repository or `model/` instead.
 - **`rules/` has no Android imports, ever.** It uses `java.time` and Kotlin only. Today comes from a `java.time.Clock`.
 - **`core` carries codes and numbers, never display text.** For example, `PracticeType.NIANJING` and lunar (month, day, leap) are turned into text in `app`.
-- **Each screen has one ViewModel** next to it (`ui/day/DayScreen.kt` and `ui/day/DayViewModel.kt`). The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's functions.
+- **Each screen has one ViewModel** next to it (`day/DayScreen.kt` and `day/DayViewModel.kt`). The ViewModel exposes one immutable UI-state object, and the screen only draws that state and calls the ViewModel's functions.
 - **Store facts, derive status.** Only counts are stored. Ticks, lotus status, streaks, weekly summaries and reminder times are always calculated in `rules/`.
 - **Never lose data.** Room schemas are exported to `core/schemas/`. No destructive migrations. Every schema change ships with a migration and a migration test.
 
 ## Design system rules (no hardcoded colours)
 
-- **The theme is 暖金 · 金莲**, defined in spec §4.7. Change the spec first, then `ui/theme/`.
-- **Two colour layers.** Primitives (`cream/50`, `gold/500` and so on) live only in `ui/theme/Palette.kt` and are `private`. Everything else uses **role tokens**, which are named by job (`background`, `accentText`, `lotusPetal`), through `AppTheme.colors` or `MaterialTheme.colorScheme`.
-- **No hex values, `Color(0x…)` or primitives outside `ui/theme/`.** The same applies to type and shapes: use `AppTheme` text styles and shape tokens, not raw `sp` or `dp` corner values.
+- **The theme is 暖金 · 金莲**, defined in spec §4.7. Change the spec first, then `theme/`.
+- **Two colour layers.** Primitives (`cream/50`, `gold/500` and so on) live only in `theme/Palette.kt` and are `private`. Everything else uses **role tokens**, which are named by job (`background`, `accentText`, `lotusPetal`), through `AppTheme.colors` or `MaterialTheme.colorScheme`.
+- **No hex values, `Color(0x…)` or primitives outside `theme/`.** The same applies to type and shapes: use `AppTheme` text styles and shape tokens, not raw `sp` or `dp` corner values.
 - **Never use gold for text.** Gold-coloured text uses `accentText`, and text on a gold fill uses `onAccent`.
 - **A new role token** is added to the spec's §4.7 table in the same change, with both its light and dark values.
 

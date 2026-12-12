@@ -4,8 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import dev.practicejournal.ui.navigation.AppNavigation
-import dev.practicejournal.ui.theme.AppTheme
+import dev.practicejournal.navigation.AppNavigation
+import dev.practicejournal.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

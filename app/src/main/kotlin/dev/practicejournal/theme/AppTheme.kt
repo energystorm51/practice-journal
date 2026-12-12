@@ -1,4 +1,4 @@
-package dev.practicejournal.ui.theme
+package dev.practicejournal.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
