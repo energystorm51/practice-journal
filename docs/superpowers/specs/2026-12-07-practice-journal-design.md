@@ -1,6 +1,6 @@
 # 功课本 (practice-journal): design spec
 
-- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception)
+- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception, post-v1 backlog)
 - **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
@@ -39,6 +39,14 @@ v1 is built and installed in stages; see §10.
 
 - **Stage 6:** export all data to a JSON file, and import from one (§3.10).
 - **Stage 7:** long-term goals (§3.11). Designed in its own spec after v1 has been in use.
+
+### Backlog (after v1 is out)
+
+Agreed with the user on 2026-12-12. Not part of any stage yet; don't build these before v1 (1.0.0) is released.
+
+1. **App icon.** The app has no launcher icon yet and shows Android's default. Draw one in the 暖金 · 金莲 style, as an adaptive icon with a monochrome layer for themed icons.
+2. **Theme choice in 设置.** Let the user pick light, dark, or follow the phone. This changes §4 ("a dark version follows the phone's setting") and adds a setting to §4.5 and §6.2.
+3. **Security review.** Review the whole app: the manifest and exported components, backup rules (`allowBackup`), the file handling for export and import (§3.10), and the release signing setup.
 
 ### Later ideas (do not build unless the user asks)
 

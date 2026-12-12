@@ -104,6 +104,8 @@ The app is built in stages (spec §10). Each stage ends with a signed APK that i
   2. Set `versionName` to `x.y.z` and `versionCode` to `MAJOR×10000 + MINOR×100 + PATCH` in `app/build.gradle.kts`. `versionCode` must always go up, or the APK won't install over the last one.
   3. Commit as `Release x.y.z`, then tag it `vx.y.z`.
 
+**Backlog after v1** (spec §2): the app icon, a light/dark/system theme choice, and a security review. Don't start these before 1.0.0 is released.
+
 Not planned (do not build unless the user asks):
 
 - The partial-day mark (bud)
