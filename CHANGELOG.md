@@ -23,6 +23,8 @@ Planned versions (spec §10):
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-12
+
 ### Added
 
 - 功课本 installs on the phone and opens, as an empty app.
