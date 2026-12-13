@@ -7,6 +7,8 @@
     <string name="day_nothing_due">这天没有功课</string>
     <!-- After the number box: / 21 遍. Target, unit. -->
     <string name="day_of_target">/ %1$d %2$s</string>
+    <!-- The link at the top of a day, back to the month view. -->
+    <string name="day_back_to_calendar">日历</string>
     <string name="day_previous">前一天</string>
     <string name="day_next">后一天</string>
     <!-- Read out for a goal's number box and checkbox. Goal name. -->

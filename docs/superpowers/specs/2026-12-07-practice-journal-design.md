@@ -211,7 +211,7 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 
 ### 4.2 Day screen
 
-- **Opens inside the 日历 tab**, so the tab bar stays and 日历 stays selected. ‹ › moves one day at a time, never past today, and Back returns to the month.
+- **Opens inside the 日历 tab**, so the tab bar stays and 日历 stays selected. ‹ › moves one day at a time, never past today. "‹ 日历" at the top, tapping the 日历 tab again, or Back returns to the month.
 - **Title:** ‹ 12月6日（星期日） ›, with the lunar date underneath.
 - **Progress ring:** shows "met / total" and turns into 🪷 when complete.
 - **Goals:** compact rows grouped by type. Each row has the name, a number box, "/ target unit" and a checkbox.

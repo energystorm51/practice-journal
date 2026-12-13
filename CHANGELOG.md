@@ -26,6 +26,7 @@ Planned versions (spec §10):
 ### Fixed
 
 - 日历's date cells are square instead of tall and narrow.
+- A day opened from 日历 now has a "‹ 日历" link back to the month, and tapping the 日历 tab again also returns to the month.
 
 ## [0.1.0] - 2026-12-13
 

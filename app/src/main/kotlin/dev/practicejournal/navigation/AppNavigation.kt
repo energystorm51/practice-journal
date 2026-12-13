@@ -52,6 +52,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                                 popUpTo(DAY_ROUTE) { inclusive = true }
                             }
                         },
+                        onBackToMonth = { navController.popBackStack(CALENDAR_MONTH_ROUTE, inclusive = false) },
                     )
                 }
             }
@@ -71,9 +72,16 @@ private fun TabBar(navController: NavHostController) {
         HorizontalDivider(color = AppTheme.colors.border)
         NavigationBar(containerColor = AppTheme.colors.surface) {
             Tab.entries.forEach { tab ->
+                val selected = current?.hierarchy?.any { it.route == tab.route } == true
                 NavigationBarItem(
-                    selected = current?.hierarchy?.any { it.route == tab.route } == true,
+                    selected = selected,
                     onClick = {
+                        if (selected) {
+                            // Tapping the tab you're on goes back to its first screen:
+                            // 日历 from a day returns to the month.
+                            if (tab == Tab.Calendar) navController.popBackStack(CALENDAR_MONTH_ROUTE, inclusive = false)
+                            return@NavigationBarItem
+                        }
                         navController.navigate(tab.route) {
                             // One copy of each tab, each keeping its scroll and state,
                             // and Back from any tab returns to 日历 before leaving the app.

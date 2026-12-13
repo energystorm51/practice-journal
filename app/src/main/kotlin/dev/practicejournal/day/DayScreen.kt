@@ -1,6 +1,8 @@
 package dev.practicejournal.day
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,16 +38,21 @@ import java.time.LocalDate
 @Composable
 fun DayScreen(
     onOpenDay: (LocalDate) -> Unit,
+    onBackToMonth: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DayViewModel = viewModel(factory = DayViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = AppTheme.spacing.screenEdge),
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = AppTheme.spacing.screenEdge),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.l),
     ) {
+        BackToMonth(onClick = { onBackToMonth() })
         DateTitle(
             date = state.date,
             canGoNext = state.canGoNext,
@@ -76,10 +84,32 @@ fun DayScreen(
     }
 }
 
+/** "‹ 日历": back to the month, for anyone who doesn't think of the Back gesture. */
+@Composable
+private fun BackToMonth(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = AppTheme.spacing.s),
+    ) {
+        Row(
+            Modifier
+                .clip(AppTheme.shapes.pill)
+                .clickable(onClick = onClick)
+                .heightIn(min = AppTheme.spacing.minTouchTarget)
+                .padding(end = AppTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = AppTheme.colors.accentText)
+            Text(stringResource(R.string.day_back_to_calendar), style = AppTheme.type.label, color = AppTheme.colors.accentText)
+        }
+    }
+}
+
 @Composable
 private fun DateTitle(date: LocalDate, canGoNext: Boolean, onPrevious: () -> Unit, onNext: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(top = AppTheme.spacing.s),
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
