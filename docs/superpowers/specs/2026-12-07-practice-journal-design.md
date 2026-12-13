@@ -72,7 +72,7 @@ These make the app nicer to use. The core doesn't depend on them.
   - a **daily target** count
 - One type can have several goals.
 - Every goal applies **every day**.
-- Goals are shown **grouped by type**, in the order they were added. There's no manual reordering.
+- Goals are shown **grouped by type**. The types keep a fixed order; within a type, goals are in the order you set in 功课 (newest last), and every day, past ones included, shows them in that order.
 - **A new goal counts from the day it's added.** This can take away today's lotus until the new goal is met too.
 - **Changing a target takes effect from today.** Past days keep the target they had at the time. Changing it twice on one day keeps only the last value.
 - **Editing a goal's name** changes it everywhere, including past days.
@@ -229,6 +229,7 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 ### 4.4 功课 (Goals)
 
 - **The list:** goals grouped by type, each with its name and target, plus **+ 添加**.
+- **Reorder:** drag a goal by its handle (≡, at the right of the row) to move it up or down within its type. It can't move to another type. The new order is saved when you let go. Screen readers get 上移 and 下移 actions on the handle instead.
 - **Add or edit sheet:** type (a picker over the fixed types, only when adding), name, daily target, with the unit shown from the type.
   - The name is required, trimmed, and at most 20 characters. Two goals may share a name.
   - The target is a whole number from 1 to 99,999.
@@ -397,7 +398,7 @@ core/src/main/kotlin/dev/practicejournal/core/
 
 | Repository | Reads | Writes |
 |---|---|---|
-| `GoalsRepository` | active goals, grouped by type in the order added | add, edit name, change target (from today), delete (§3.1) |
+| `GoalsRepository` | active goals, grouped by type in the chosen order | add, edit name, change target (from today), delete (§3.1), reorder within a type |
 | `DaysRepository` | `day(date)`: due goals with target, count and done, plus status, reasons and note. `month(yearMonth)`: each day's status, lunar date and special-date code, plus the month's lotus count and the next 初一. The streak. Missed days with no reason (catch-up). | set a count, save several counts at once (edit mode), tick, save a day's reasons and note |
 | `WeeksRepository` | the list of weeks, and one week's summary | none |
 | `ReasonsRepository` | visible reasons, all reasons | add, rename, hide, seed the defaults on first run (labels passed in from `app`'s strings) |
@@ -464,7 +465,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 | Table | Columns | Primary key | Notes |
 |---|---|---|---|
-| `goal` | `id`, `practiceType` (code), `name`, `startDate`, `deletedDate?` | `id` | A non-null `deletedDate` means the goal is deleted from that date on (§3.1). `practiceType` is `nianjing`, `xiaofangzi` or `baihua`; these codes never change, because exports store them. |
+| `goal` | `id`, `practiceType` (code), `name`, `startDate`, `deletedDate?`, `sortOrder` | `id` | A non-null `deletedDate` means the goal is deleted from that date on (§3.1). `sortOrder` places the goal within its type; a new goal goes last. `practiceType` is `nianjing`, `xiaofangzi` or `baihua`; these codes never change, because exports store them. |
 | `goal_target` | `goalId`, `effectiveFrom`, `target` | (`goalId`, `effectiveFrom`) | Target history. The target on date d is the latest row with `effectiveFrom ≤ d`. |
 | `goal_count` | `goalId`, `date`, `count` | (`goalId`, `date`) | One row per goal per day, created on first entry. A missing row means 0. |
 | `reason` | `id`, `label`, `hidden` | `id` | The editable list. `hidden` removes it from the picker. |

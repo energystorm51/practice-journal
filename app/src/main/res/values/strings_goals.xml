@@ -22,4 +22,9 @@
     <!-- Goal name. -->
     <string name="goals_delete_title">删除「%1$s」？</string>
     <string name="goals_delete_message">以往记录会保留，但无法恢复此功课</string>
+
+    <!-- The drag handle on each goal (spec §4.4): its read-out, and the screen-reader actions. Goal name. -->
+    <string name="goals_drag_handle">拖动「%1$s」调整顺序</string>
+    <string name="goals_move_up">上移</string>
+    <string name="goals_move_down">下移</string>
 </resources>

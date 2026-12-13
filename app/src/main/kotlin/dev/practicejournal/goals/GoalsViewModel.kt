@@ -63,6 +63,11 @@ class GoalsViewModel(private val goals: GoalsRepository) : ViewModel() {
         editor.value = GoalEditor(goal.id, goal.type, goal.name, target, goals.problems(goal.name, target))
     }
 
+    /** A type's goals after a drag (spec §4.4). */
+    fun onReorder(type: PracticeType, orderedIds: List<Long>) {
+        viewModelScope.launch { goals.reorder(type, orderedIds) }
+    }
+
     fun onTypeChange(type: PracticeType) = editor.update { it?.copy(type = type) }
 
     fun onNameChange(name: String) =
