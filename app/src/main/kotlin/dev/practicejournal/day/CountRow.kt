@@ -18,11 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.practicejournal.R
@@ -56,9 +59,18 @@ fun CountRow(
     onUntick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var text by remember { mutableStateOf(count.toString()) }
+    var field by remember { mutableStateOf(TextFieldValue(count.toString())) }
     LaunchedEffect(count) {
-        if ((text.toIntOrNull() ?: 0) != count) text = count.toString()
+        if ((field.text.toIntOrNull() ?: 0) != count) field = TextFieldValue(count.toString())
+    }
+    // Tapping the box selects the whole number, so typing replaces it rather than adding
+    // a digit beside it (tapping "0" and typing 5 must give 5, never 50).
+    var selectAll by remember { mutableStateOf(false) }
+    LaunchedEffect(selectAll) {
+        if (selectAll) {
+            field = field.copy(selection = TextRange(0, field.text.length))
+            selectAll = false
+        }
     }
     val countLabel = stringResource(R.string.day_count_for, name)
     val doneLabel = stringResource(R.string.day_done_for, name)
@@ -70,12 +82,17 @@ fun CountRow(
     ) {
         Text(name, style = AppTheme.type.body, color = AppTheme.colors.textPrimary, modifier = Modifier.weight(1f))
         OutlinedTextField(
-            value = text,
+            value = field,
             onValueChange = { new ->
-                val digits = new.trim()
-                if (digits.all { it in '0'..'9' } && digits.length <= GoalLimits.MAX_COUNT.toString().length) {
-                    text = digits
-                    onCountTyped(digits)
+                val digits = new.text.trim()
+                if (digits.all { it in '0'..'9' }) {
+                    // Drop leading zeros: "05" means 5. A lone "0" stays.
+                    val text = digits.trimStart('0').ifEmpty { if (digits.isEmpty()) "" else "0" }
+                    if (text.length <= GoalLimits.MAX_COUNT.toString().length) {
+                        val changed = text != field.text
+                        field = new.copy(text = text, selection = if (text == digits) new.selection else TextRange(text.length))
+                        if (changed) onCountTyped(text)
+                    }
                 }
             },
             singleLine = true,
@@ -85,6 +102,7 @@ fun CountRow(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier
                 .width(CountBoxWidth)
+                .onFocusChanged { if (it.isFocused) selectAll = true }
                 .testTag(COUNT_BOX_TAG)
                 .semantics { contentDescription = countLabel },
         )

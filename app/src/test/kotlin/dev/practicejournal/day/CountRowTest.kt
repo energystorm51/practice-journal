@@ -74,6 +74,12 @@ class CountRowTest {
         compose.onNodeWithTag(CHECKBOX_TAG).assertIsOff()
     }
 
+    @Test fun `leading zeros are dropped`() {
+        show(0)
+        compose.onNodeWithTag(COUNT_BOX_TAG).performTextReplacement("05")
+        compose.onNodeWithTag(COUNT_BOX_TAG).assertTextEquals("5")
+    }
+
     @Test fun `letters are ignored`() {
         show(4)
         compose.onNodeWithTag(COUNT_BOX_TAG).performTextReplacement("4a")
