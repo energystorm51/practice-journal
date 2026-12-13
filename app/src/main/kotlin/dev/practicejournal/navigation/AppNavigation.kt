@@ -41,7 +41,9 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             modifier = Modifier.padding(innerPadding),
         ) {
             navigation(startDestination = CALENDAR_MONTH_ROUTE, route = Tab.Calendar.route) {
-                composable(CALENDAR_MONTH_ROUTE) { CalendarScreen() }
+                composable(CALENDAR_MONTH_ROUTE) {
+                    CalendarScreen(onOpenDay = { date -> navController.navigate(dayRoute(date)) })
+                }
                 composable(DAY_ROUTE) {
                     DayScreen(
                         onOpenDay = { date ->

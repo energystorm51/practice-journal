@@ -204,7 +204,7 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 - Each cell shows:
   - the solar date
   - the lunar label
-  - the status mark (🪷, grey dot, red dot, or "x/y" for today)
+  - the status mark (🪷, grey dot, red dot, or "x/y" for today). Until Stage 3 every missed day has a grey dot; Stage 3 splits it into grey (reason recorded) and red (no reason yet).
 - The header shows the streak (连续 N 天 🪷) and the 📿 开示 button.
 - The footer shows 本月圆满 N 天 and the next 初一.
 - Tapping a date opens its day screen. Future dates can't be tapped.

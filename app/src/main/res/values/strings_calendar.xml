@@ -2,4 +2,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
     <!-- The tab label and the screen's title. -->
     <string name="calendar_title">日历</string>
+    <!-- The streak in the header, followed by the drawn lotus. Days. -->
+    <string name="calendar_streak">连续 %1$d 天</string>
+    <!-- Lotus days this month, in the footer. Days. -->
+    <string name="calendar_month_lotus">本月圆满 %1$d 天</string>
+    <!-- Today's cell: goals met / goals due. -->
+    <string name="calendar_today_progress">%1$d/%2$d</string>
+    <string name="calendar_previous_month">上个月</string>
+    <string name="calendar_next_month">下个月</string>
+    <!-- Column heads, Monday first. -->
+    <string-array name="calendar_weekdays_short">
+        <item>一</item>
+        <item>二</item>
+        <item>三</item>
+        <item>四</item>
+        <item>五</item>
+        <item>六</item>
+        <item>日</item>
+    </string-array>
 </resources>
