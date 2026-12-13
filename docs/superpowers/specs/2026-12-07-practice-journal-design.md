@@ -200,7 +200,7 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 
 ### 4.1 日历 (Calendar), the home screen
 
-- A full-screen month grid, Monday first, with ‹ › to change months. It opens on the current month with today outlined.
+- A month grid of square cells, Monday first, with ‹ › to change months. It opens on the current month with today outlined.
 - Each cell shows:
   - the solar date
   - the lunar label

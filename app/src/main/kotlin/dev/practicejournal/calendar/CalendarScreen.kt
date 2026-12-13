@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -80,12 +80,12 @@ fun CalendarScreen(
         }
 
         val blanks = leadingBlanks(state.month)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             repeat(weekRows(state.month)) { row ->
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     repeat(7) { column ->
                         val cell = state.cells.getOrNull(row * 7 + column - blanks)
-                        Box(Modifier.weight(1f).fillMaxHeight()) {
+                        Box(Modifier.weight(1f).aspectRatio(1f)) {
                             if (cell != null) DayCellView(cell, onOpen = { onOpenDay(cell.date) })
                         }
                     }
