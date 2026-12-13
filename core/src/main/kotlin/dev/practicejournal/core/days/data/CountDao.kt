@@ -12,6 +12,10 @@ internal interface CountDao {
     @Upsert
     suspend fun upsert(count: GoalCountEntity)
 
+    /** Several at once, in one transaction: all are saved or none. */
+    @Upsert
+    suspend fun upsertAll(counts: List<GoalCountEntity>)
+
     @Query("SELECT count FROM goal_count WHERE goalId = :goalId AND date = :date")
     suspend fun count(goalId: Long, date: LocalDate): Int?
 

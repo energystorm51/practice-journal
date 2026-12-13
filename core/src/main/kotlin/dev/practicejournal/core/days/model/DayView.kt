@@ -1,5 +1,6 @@
 package dev.practicejournal.core.days.model
 
+import dev.practicejournal.core.days.rules.isDone
 import dev.practicejournal.core.goals.model.PracticeType
 import java.time.LocalDate
 
@@ -13,6 +14,21 @@ data class DayView(
     val goals: List<GoalDay> get() = groups.flatMap { it.goals }
     val met: Int get() = goals.count { it.done }
     val total: Int get() = goals.size
+
+    /**
+     * The day as it would be with these counts (goal id to count), for edit mode before 保存:
+     * ticks and [met] follow them. [status] is left as saved.
+     */
+    fun withCounts(counts: Map<Long, Int>): DayView = copy(
+        groups = groups.map { group ->
+            group.copy(
+                goals = group.goals.map { goal ->
+                    val count = counts[goal.goalId] ?: return@map goal
+                    goal.copy(count = count, done = isDone(count, goal.target))
+                },
+            )
+        },
+    )
 }
 
 /** The goals of one type, in the order they were added. */

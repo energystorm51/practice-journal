@@ -99,6 +99,27 @@ class DaysRepositoryTest {
         assertTrue(db.countDao().allCounts().first().isEmpty())
     }
 
+    @Test fun `saving several counts at once`() = runTest {
+        assertTrue(days.setCounts(date("12-10"), mapOf(a to "5", b to "")))
+        assertEquals(5, countOf(a, "12-10"))
+        assertEquals(0, countOf(b, "12-10"))
+        assertEquals(2, db.countDao().allCounts().first().size)
+    }
+
+    @Test fun `one bad count saves none of them`() = runTest {
+        assertFalse(days.setCounts(date("12-10"), mapOf(a to "5", b to "x")))
+        assertFalse(days.setCounts(date("12-11"), mapOf(a to "5")))
+        assertTrue(db.countDao().allCounts().first().isEmpty())
+    }
+
+    @Test fun `previewing counts ticks and fills the ring without saving`() = runTest {
+        val preview = days.day(date("12-10")).first().withCounts(mapOf(a to 21, b to 1))
+
+        assertEquals(listOf(21 to true, 1 to false), preview.goals.map { it.count to it.done })
+        assertEquals(1, preview.met)
+        assertEquals(0, countOf(a, "12-10"))
+    }
+
     @Test fun `unticking to a real count below the target`() = runTest {
         days.tick(date("12-10"), a)
 

@@ -68,6 +68,17 @@ class DaysRepository internal constructor(
         return save(date, goalId, count)
     }
 
+    /**
+     * Saves the edit mode's boxes, goal id to typed text, in one go (spec §3.2). False, and
+     * nothing saved, if any text isn't a count or the day is after today.
+     */
+    suspend fun setCounts(date: LocalDate, texts: Map<Long, String>): Boolean {
+        val counts = texts.mapValues { (_, text) -> parseTyped(text) ?: return false }
+        if (date > today.first()) return false
+        countDao.upsertAll(counts.map { (goalId, count) -> GoalCountEntity(goalId, date, count) })
+        return true
+    }
+
     /** Ticks a goal: its count becomes that day's target. */
     suspend fun tick(date: LocalDate, goalId: Long) {
         val target = targetFor(date, goalId) ?: return
