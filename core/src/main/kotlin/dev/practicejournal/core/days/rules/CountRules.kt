@@ -1,7 +1,6 @@
 package dev.practicejournal.core.days.rules
 
-/** The largest count or target the app accepts. */
-internal const val MAX_COUNT = 99_999
+import dev.practicejournal.core.goals.model.GoalLimits.MAX_COUNT
 
 /** Only the count is stored; "done" is always worked out from it (spec §3.2). */
 internal fun isDone(count: Int, target: Int): Boolean = count >= target

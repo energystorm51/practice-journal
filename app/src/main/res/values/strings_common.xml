@@ -18,4 +18,6 @@
         <item>星期六</item>
         <item>星期日</item>
     </string-array>
+    <string name="common_save">保存</string>
+    <string name="common_cancel">取消</string>
 </resources>

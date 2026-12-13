@@ -2,4 +2,24 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
     <!-- The tab label and the screen's title. -->
     <string name="goals_title">功课</string>
+    <string name="goals_add">+ 添加</string>
+    <string name="goals_empty">还没有功课。点「+ 添加」开始。</string>
+    <!-- A goal's daily target in the list: 每日 21 遍. Count, unit. -->
+    <string name="goals_daily_target">每日 %1$d %2$s</string>
+
+    <string name="goals_sheet_add_title">添加功课</string>
+    <string name="goals_sheet_edit_title">编辑功课</string>
+    <string name="goals_field_type">类型</string>
+    <string name="goals_field_name">名称</string>
+    <string name="goals_field_target">每日目标</string>
+    <string name="goals_error_name_missing">请输入名称</string>
+    <!-- Max characters. -->
+    <string name="goals_error_name_too_long">名称最多 %1$d 个字</string>
+    <!-- Lowest, highest. -->
+    <string name="goals_error_target">请输入 %1$d 到 %2$d 之间的整数</string>
+
+    <string name="goals_delete">删除</string>
+    <!-- Goal name. -->
+    <string name="goals_delete_title">删除「%1$s」？</string>
+    <string name="goals_delete_message">以往记录会保留，但无法恢复此功课</string>
 </resources>

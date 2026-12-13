@@ -1,10 +1,8 @@
 package dev.practicejournal.core.goals.rules
 
-import dev.practicejournal.core.days.rules.MAX_COUNT
+import dev.practicejournal.core.goals.model.GoalLimits.MAX_COUNT
+import dev.practicejournal.core.goals.model.GoalLimits.MAX_NAME_LENGTH
 import dev.practicejournal.core.goals.model.GoalProblem
-
-/** The longest goal name, in characters (a Chinese character counts as one). */
-internal const val MAX_NAME_LENGTH = 20
 
 /** A daily target is a whole number from 1 to [MAX_COUNT], or null. */
 internal fun parseTarget(text: String): Int? {
