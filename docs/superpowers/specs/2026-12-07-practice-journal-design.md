@@ -233,6 +233,8 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 
 - **The list:** goals grouped by type, each with its name and target, plus **+ 添加**.
 - **Add or edit sheet:** type (a picker over the fixed types, only when adding), name, daily target, with the unit shown from the type.
+  - The name is required, trimmed, and at most 20 characters. Two goals may share a name.
+  - The target is a whole number from 1 to 99,999.
 - **Delete:** asks for confirmation (以往记录会保留，但无法恢复此功课, "past records are kept, but this goal can't be restored").
 
 ### 4.5 设置 (Settings)

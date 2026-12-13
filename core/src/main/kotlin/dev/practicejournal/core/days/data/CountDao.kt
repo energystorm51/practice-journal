@@ -1,0 +1,20 @@
+package dev.practicejournal.core.days.data
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+internal interface CountDao {
+    /** Creates the day's row on first entry, then updates it. */
+    @Upsert
+    suspend fun upsert(count: GoalCountEntity)
+
+    @Query("SELECT count FROM goal_count WHERE goalId = :goalId AND date = :date")
+    suspend fun count(goalId: Long, date: LocalDate): Int?
+
+    @Query("SELECT * FROM goal_count ORDER BY date, goalId")
+    fun allCounts(): Flow<List<GoalCountEntity>>
+}

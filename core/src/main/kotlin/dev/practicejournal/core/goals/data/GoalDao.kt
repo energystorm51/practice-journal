@@ -3,14 +3,39 @@ package dev.practicejournal.core.goals.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import dev.practicejournal.core.goals.model.PracticeType
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-internal interface GoalDao {
+internal abstract class GoalDao {
     @Insert
-    suspend fun insertGoal(goal: GoalEntity): Long
+    abstract suspend fun insertGoal(goal: GoalEntity): Long
+
+    /** A goal and its first target, both from [start]. */
+    @Transaction
+    open suspend fun insertGoalWithTarget(type: PracticeType, name: String, start: LocalDate, target: Int): Long {
+        val id = insertGoal(GoalEntity(type = type, name = name, startDate = start))
+        upsertTarget(GoalTargetEntity(id, start, target))
+        return id
+    }
+
+    /** Adds a target change, or replaces one on the same day: the last change of a day wins. */
+    @Upsert
+    abstract suspend fun upsertTarget(target: GoalTargetEntity)
+
+    @Query("UPDATE goal SET name = :name WHERE id = :id")
+    abstract suspend fun updateName(id: Long, name: String)
+
+    @Query("UPDATE goal SET deletedDate = :date WHERE id = :id")
+    abstract suspend fun setDeletedDate(id: Long, date: LocalDate)
 
     /** Every goal, deleted ones included, because past days still show them. */
     @Query("SELECT * FROM goal ORDER BY id")
-    fun goals(): Flow<List<GoalEntity>>
+    abstract fun goals(): Flow<List<GoalEntity>>
+
+    @Query("SELECT * FROM goal_target ORDER BY goalId, effectiveFrom")
+    abstract fun targets(): Flow<List<GoalTargetEntity>>
 }

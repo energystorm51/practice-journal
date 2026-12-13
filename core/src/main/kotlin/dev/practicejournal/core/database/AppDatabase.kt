@@ -3,6 +3,7 @@ package dev.practicejournal.core.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import dev.practicejournal.core.days.data.CountDao
 import dev.practicejournal.core.days.data.DayNoteEntity
 import dev.practicejournal.core.days.data.DayReasonEntity
 import dev.practicejournal.core.days.data.GoalCountEntity
@@ -31,4 +32,6 @@ import dev.practicejournal.core.reasons.data.ReasonEntity
 @TypeConverters(Converters::class)
 internal abstract class AppDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
+
+    abstract fun countDao(): CountDao
 }
