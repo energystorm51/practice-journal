@@ -194,6 +194,7 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 
 **Visual style:**
 - Theme **暖金 · 金莲 (warm gold, golden lotus)**: a light cream background, white cards, clear marigold gold accents, and a drawn lotus with pink petals on a green leaf. The full design system is in §4.7.
+- **The lotus is always drawn** (`LotusIcon`), never the 🪷 emoji, which HyperOS draws in its own style and doesn't follow dark mode. 🪷 in this spec means that drawing.
 - A **dark version follows the phone's setting**.
 - Full dates are always written with the weekday, for example **12月4日（星期五）**.
 
