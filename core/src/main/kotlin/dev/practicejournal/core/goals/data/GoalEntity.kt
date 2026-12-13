@@ -6,7 +6,10 @@ import androidx.room.PrimaryKey
 import dev.practicejournal.core.goals.model.PracticeType
 import java.time.LocalDate
 
-/** A goal (spec §6.1). It is never removed: deleting sets [deletedDate], so past days keep it. */
+/**
+ * A goal (spec §6.1). It is never removed: deleting sets [deletedDate], so past days keep it.
+ * [sortOrder] places it within its type: lower first, and a new goal goes last.
+ */
 @Entity(tableName = "goal")
 internal data class GoalEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -14,4 +17,5 @@ internal data class GoalEntity(
     val name: String,
     val startDate: LocalDate,
     val deletedDate: LocalDate? = null,
+    @ColumnInfo(defaultValue = "0") val sortOrder: Int = 0,
 )

@@ -14,10 +14,10 @@ internal abstract class GoalDao {
     @Insert
     abstract suspend fun insertGoal(goal: GoalEntity): Long
 
-    /** A goal and its first target, both from [start]. */
+    /** A goal and its first target, both from [start]. It goes after every other goal. */
     @Transaction
     open suspend fun insertGoalWithTarget(type: PracticeType, name: String, start: LocalDate, target: Int): Long {
-        val id = insertGoal(GoalEntity(type = type, name = name, startDate = start))
+        val id = insertGoal(GoalEntity(type = type, name = name, startDate = start, sortOrder = lastSortOrder() + 1))
         upsertTarget(GoalTargetEntity(id, start, target))
         return id
     }
@@ -28,6 +28,18 @@ internal abstract class GoalDao {
 
     @Query("UPDATE goal SET name = :name WHERE id = :id")
     abstract suspend fun updateName(id: Long, name: String)
+
+    @Query("SELECT COALESCE(MAX(sortOrder), 0) FROM goal")
+    abstract suspend fun lastSortOrder(): Int
+
+    @Query("UPDATE goal SET sortOrder = :sortOrder WHERE id = :id")
+    abstract suspend fun setSortOrder(id: Long, sortOrder: Int)
+
+    /** Several goals' places at once, all or none. */
+    @Transaction
+    open suspend fun setSortOrders(places: Map<Long, Int>) {
+        places.forEach { (id, place) -> setSortOrder(id, place) }
+    }
 
     @Query("UPDATE goal SET deletedDate = :date WHERE id = :id")
     abstract suspend fun setDeletedDate(id: Long, date: LocalDate)

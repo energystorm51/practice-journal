@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +46,39 @@ class GoalsRepositoryTest {
         goals.add(NIANJING, "心经", "7")
 
         assertEquals(listOf("大悲咒", "心经", "小房子", "白话佛法"), goals.activeGoals.first().map { it.name })
+    }
+
+    @Test fun `goals can be reordered within their type`() = runTest {
+        goals.add(NIANJING, "大悲咒", "21")
+        goals.add(XIAOFANGZI, "小房子", "3")
+        goals.add(NIANJING, "心经", "7")
+        goals.add(NIANJING, "往生咒", "3")
+        val ids = goals.activeGoals.first().associate { it.name to it.id }
+
+        assertTrue(goals.reorder(NIANJING, listOf(ids.getValue("往生咒"), ids.getValue("大悲咒"), ids.getValue("心经"))))
+
+        assertEquals(listOf("往生咒", "大悲咒", "心经", "小房子"), goals.activeGoals.first().map { it.name })
+    }
+
+    @Test fun `a new goal goes last in its type`() = runTest {
+        goals.add(NIANJING, "大悲咒", "21")
+        goals.add(NIANJING, "心经", "7")
+        val ids = goals.activeGoals.first().map { it.id }
+        goals.reorder(NIANJING, ids.reversed())
+
+        goals.add(NIANJING, "往生咒", "3")
+
+        assertEquals(listOf("心经", "大悲咒", "往生咒"), goals.activeGoals.first().map { it.name })
+    }
+
+    @Test fun `a reorder that isn't exactly the type's goals is refused`() = runTest {
+        goals.add(NIANJING, "大悲咒", "21")
+        goals.add(XIAOFANGZI, "小房子", "3")
+        val (a, b) = goals.activeGoals.first().map { it.id }
+
+        assertFalse(goals.reorder(NIANJING, listOf(b, a)))
+        assertFalse(goals.reorder(NIANJING, emptyList()))
+        assertEquals(listOf("大悲咒", "小房子"), goals.activeGoals.first().map { it.name })
     }
 
     @Test fun `a bad goal is refused with its problems`() = runTest {

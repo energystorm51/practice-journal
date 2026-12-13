@@ -37,7 +37,7 @@ class DaysRepository internal constructor(
     private val goalFacts: Flow<List<GoalFacts>> =
         combine(db.goalDao().goals(), db.goalDao().targets()) { goals, targets ->
             val history = targets.historyByGoal()
-            goals.map { GoalFacts(it.id, it.type, it.name, it.startDate, it.deletedDate, history[it.id].orEmpty()) }
+            goals.map { GoalFacts(it.id, it.type, it.name, it.startDate, it.deletedDate, history[it.id].orEmpty(), it.sortOrder) }
         }
 
     fun day(date: LocalDate): Flow<DayView> =

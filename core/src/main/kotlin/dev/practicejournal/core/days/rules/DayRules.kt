@@ -30,7 +30,7 @@ internal fun buildDay(
 ): DayView {
     val due = goals
         .filter { isDue(it.startDate, it.deletedDate, date) }
-        .sortedBy { it.id }
+        .sortedWith(compareBy({ it.sortOrder }, { it.id }))
         .mapNotNull { goal ->
             val target = targetOn(goal.history, date) ?: return@mapNotNull null
             val count = countsOnDate[goal.id] ?: 0

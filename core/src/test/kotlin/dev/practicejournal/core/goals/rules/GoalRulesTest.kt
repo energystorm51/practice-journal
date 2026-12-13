@@ -49,4 +49,14 @@ class GoalRulesTest {
 
     @Test fun `practice type comes back from its code`() =
         PracticeType.entries.forEach { assertEquals(it, PracticeType.fromCode(it.code)) }
+
+    @Test fun `reordering hands out the same places in the new order`() =
+        assertEquals(mapOf(3L to 2, 1L to 5, 2L to 9), reorderedPlaces(mapOf(1L to 2, 2L to 5, 3L to 9), listOf(3L, 1L, 2L)))
+
+    @Test fun `reordering needs exactly the same goals`() {
+        val places = mapOf(1L to 1, 2L to 2)
+        assertNull(reorderedPlaces(places, listOf(2L)))
+        assertNull(reorderedPlaces(places, listOf(2L, 1L, 3L)))
+        assertNull(reorderedPlaces(places, listOf(2L, 2L)))
+    }
 }

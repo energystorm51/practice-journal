@@ -11,6 +11,10 @@ class PracticeDatabase internal constructor(internal val room: AppDatabase) {
     companion object {
         /** Opens (or creates) the database file. Call once per process, from AppContainer. */
         fun open(context: Context): PracticeDatabase =
-            PracticeDatabase(Room.databaseBuilder(context, AppDatabase::class.java, "practice-journal.db").build())
+            PracticeDatabase(
+                Room.databaseBuilder(context, AppDatabase::class.java, "practice-journal.db")
+                    .addMigrations(MIGRATION_1_2)
+                    .build(),
+            )
     }
 }

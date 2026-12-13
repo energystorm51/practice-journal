@@ -1,6 +1,7 @@
 package dev.practicejournal.core.days
 
 import dev.practicejournal.core.days.model.DayStatus
+import dev.practicejournal.core.goals.GoalsRepository
 import dev.practicejournal.core.goals.data.GoalTargetEntity
 import dev.practicejournal.core.goals.model.PracticeType.NIANJING
 import dev.practicejournal.core.goals.model.PracticeType.XIAOFANGZI
@@ -97,6 +98,13 @@ class DaysRepositoryTest {
         assertFalse(days.setCount(date("12-10"), a, "-1"))
         assertFalse(days.setCount(date("12-10"), a, "abc"))
         assertTrue(db.countDao().allCounts().first().isEmpty())
+    }
+
+    @Test fun `a day lists goals in the order set in 功课`() = runTest {
+        val c = db.goalDao().insertGoalWithTarget(NIANJING, "心经", date("12-01"), 7)
+        GoalsRepository(db, today).reorder(NIANJING, listOf(c, a))
+
+        assertEquals(listOf(c, a, b), days.day(date("12-05")).first().goals.map { it.goalId })
     }
 
     @Test fun `saving several counts at once`() = runTest {

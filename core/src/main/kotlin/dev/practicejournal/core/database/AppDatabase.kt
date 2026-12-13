@@ -13,9 +13,9 @@ import dev.practicejournal.core.goals.data.GoalTargetEntity
 import dev.practicejournal.core.reasons.data.ReasonEntity
 
 /**
- * The one database every feature shares. All six tables exist from version 1, so Stages 1–6
- * need no migrations. Any later schema change ships with a migration and its test; destructive
- * migrations are never allowed (spec §6.1).
+ * The one database every feature shares. All six tables exist from version 1. Every schema
+ * change ships with a migration in Migrations.kt and its test; destructive migrations are
+ * never allowed (spec §6.1). Version 2 added the goals' sort order.
  */
 @Database(
     entities = [
@@ -26,7 +26,7 @@ import dev.practicejournal.core.reasons.data.ReasonEntity
         DayReasonEntity::class,
         DayNoteEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

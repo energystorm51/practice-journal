@@ -22,6 +22,9 @@ android {
 
     // Robolectric runs repository tests against a real in-memory Room database (spec §8).
     testOptions { unitTests.isIncludeAndroidResources = true }
+
+    // Migration tests read the exported schemas as test assets.
+    sourceSets { getByName("test").assets.directories.add("$projectDir/schemas") }
 }
 
 // Room writes each schema version here, for migration tests (never lose data).

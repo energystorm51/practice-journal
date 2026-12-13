@@ -11,4 +11,6 @@ internal data class GoalFacts(
     val startDate: LocalDate,
     val deletedDate: LocalDate?,
     val history: List<TargetChange>,
+    /** Its place within its type (spec §4.4). */
+    val sortOrder: Int = 0,
 )

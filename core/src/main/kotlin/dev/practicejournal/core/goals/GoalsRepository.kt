@@ -11,6 +11,7 @@ import dev.practicejournal.core.goals.rules.TargetChange
 import dev.practicejournal.core.goals.rules.deletionDate
 import dev.practicejournal.core.goals.rules.goalProblems
 import dev.practicejournal.core.goals.rules.parseTarget
+import dev.practicejournal.core.goals.rules.reorderedPlaces
 import dev.practicejournal.core.goals.rules.targetOn
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -26,12 +27,12 @@ class GoalsRepository internal constructor(
 
     private val goalDao = db.goalDao()
 
-    /** Goals not deleted, by type and then in the order added, each with today's target. */
+    /** Goals not deleted, by type and then in the order set (spec §4.4), each with today's target. */
     val activeGoals: Flow<List<Goal>> =
         combine(goalDao.goals(), goalDao.targets(), today) { goals, targets, today ->
             val history = targets.historyByGoal()
             goals.filter { it.deletedDate == null }
-                .sortedWith(compareBy({ it.type }, { it.id }))
+                .sortedWith(compareBy({ it.type }, { it.sortOrder }, { it.id }))
                 .mapNotNull { goal ->
                     val target = targetOn(history[goal.id].orEmpty(), today) ?: return@mapNotNull null
                     Goal(goal.id, goal.type, goal.name, target)
@@ -66,6 +67,19 @@ class GoalsRepository internal constructor(
             if (targetOn(history, today) != target) goalDao.upsertTarget(GoalTargetEntity(goalId, today, target))
         }
         return problems
+    }
+
+    /**
+     * Puts a type's goals in [orderedIds] order, on 功课 and on every day. False, and nothing
+     * changed, unless [orderedIds] is exactly that type's goals in 功课.
+     */
+    suspend fun reorder(type: PracticeType, orderedIds: List<Long>): Boolean {
+        val places = goalDao.goals().first()
+            .filter { it.type == type && it.deletedDate == null }
+            .associate { it.id to it.sortOrder }
+        val reordered = reorderedPlaces(places, orderedIds) ?: return false
+        goalDao.setSortOrders(reordered)
+        return true
     }
 
     /** Takes the goal off 功课. Past days keep it, and today keeps it if it has any count. */
