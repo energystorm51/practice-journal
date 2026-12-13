@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
+    <!-- The fixed practice types and their units (spec §3.1), keyed by PracticeType. -->
+    <string name="practice_nianjing">念经</string>
+    <string name="practice_nianjing_unit">遍</string>
+    <string name="practice_xiaofangzi">小房子</string>
+    <string name="practice_xiaofangzi_unit">张</string>
+    <string name="practice_baihua">白话佛法</string>
+    <string name="practice_baihua_unit">篇</string>
+</resources>

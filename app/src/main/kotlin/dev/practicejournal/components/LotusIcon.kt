@@ -69,9 +69,9 @@ private fun LotusIconPreview() {
     Row {
         listOf(false, true).forEach { dark ->
             AppTheme(darkTheme = dark) {
-                Row(Modifier.background(AppTheme.colors.surface).padding(8.dp)) {
+                Row(Modifier.background(AppTheme.colors.surface).padding(AppTheme.spacing.s)) {
                     LotusIcon(Modifier.size(64.dp))
-                    LotusIcon(Modifier.padding(start = 8.dp).size(20.dp))
+                    LotusIcon(Modifier.padding(start = AppTheme.spacing.s).size(20.dp))
                 }
             }
         }

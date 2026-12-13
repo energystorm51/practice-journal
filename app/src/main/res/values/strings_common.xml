@@ -3,4 +3,19 @@
     <string name="common_app_name">功课本</string>
     <!-- Shown on a tab whose screen isn't built yet. -->
     <string name="common_coming_soon">即将推出</string>
+
+    <!-- A full date is always written with its weekday: 12月4日（星期五）. Month, day, weekday. -->
+    <string name="common_date_with_weekday">%1$d月%2$d日（%3$s）</string>
+    <!-- Month title: 2026年12月. Year, month. -->
+    <string name="common_month_title">%1$d年%2$d月</string>
+    <!-- Monday first, as java.time numbers them (1 = Monday). -->
+    <string-array name="common_weekdays">
+        <item>星期一</item>
+        <item>星期二</item>
+        <item>星期三</item>
+        <item>星期四</item>
+        <item>星期五</item>
+        <item>星期六</item>
+        <item>星期日</item>
+    </string-array>
 </resources>
