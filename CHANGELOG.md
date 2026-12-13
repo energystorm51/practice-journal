@@ -14,6 +14,8 @@ Stages aren't tied to version numbers, except that finishing Stage 5 (v1) is 1.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
 ### Changed
 
 - Counts on a day can no longer be changed by a stray tap. Tap ✎ at the top right to edit them, then 保存 to keep the changes or 取消 to drop them. Leaving with unsaved changes asks 放弃修改？ first. Ticking a goal still takes one tap.
