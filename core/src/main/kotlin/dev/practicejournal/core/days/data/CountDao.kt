@@ -15,6 +15,12 @@ internal interface CountDao {
     @Query("SELECT count FROM goal_count WHERE goalId = :goalId AND date = :date")
     suspend fun count(goalId: Long, date: LocalDate): Int?
 
+    @Query("SELECT * FROM goal_count WHERE date = :date")
+    fun countsOn(date: LocalDate): Flow<List<GoalCountEntity>>
+
+    @Query("SELECT * FROM goal_count WHERE date BETWEEN :from AND :to")
+    fun countsBetween(from: LocalDate, to: LocalDate): Flow<List<GoalCountEntity>>
+
     @Query("SELECT * FROM goal_count ORDER BY date, goalId")
     fun allCounts(): Flow<List<GoalCountEntity>>
 }
