@@ -1,13 +1,18 @@
 package dev.practicejournal.day
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import dev.practicejournal.theme.AppTheme
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,5 +56,25 @@ class UntickDialogTest {
     @Test fun `a count too high shows why`() {
         show(error = true)
         compose.onNodeWithText("须少于 21").assertIsDisplayed()
+    }
+
+    @Test fun `the box is compact with the target beside it`() {
+        show()
+        val box = compose.onNodeWithTag(UNTICK_FIELD_TAG).getUnclippedBoundsInRoot()
+        assertTrue("height ${box.bottom - box.top}", box.bottom - box.top <= 40.dp)
+        assertTrue("width ${box.right - box.left}", box.right - box.left <= 72.dp)
+        compose.onNodeWithText("/ 21 遍").assertIsDisplayed()
+    }
+
+    @Test fun `the box is ready to type in`() {
+        show()
+        compose.onNodeWithTag(UNTICK_FIELD_TAG).assertIsFocused()
+    }
+
+    @Test fun `Done on the keyboard saves`() {
+        show()
+        compose.onNodeWithTag(UNTICK_FIELD_TAG).performTextInput("3")
+        compose.onNodeWithTag(UNTICK_FIELD_TAG).performImeAction()
+        assertEquals("3", confirmed)
     }
 }

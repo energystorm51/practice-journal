@@ -90,7 +90,13 @@ fun CountRow(
                 modifier = Modifier.testTag(COUNT_TEXT_TAG),
             )
         } else {
-            CountBox(name = name, text = draft, onTyped = onDraftTyped, onDone = onDone)
+            CountBox(
+                name = name,
+                text = draft,
+                onTyped = onDraftTyped,
+                onDone = onDone,
+                modifier = Modifier.testTag(COUNT_BOX_TAG),
+            )
         }
         Text(
             stringResource(R.string.day_of_target, target, stringResource(type.unitRes)),
@@ -117,11 +123,19 @@ fun CountRow(
 private const val DisabledAlpha = 0.5f
 
 /**
- * The number box in edit mode. It keeps its own text and cursor while you type, and takes
- * [text] whenever the two disagree.
+ * The number box, in edit mode and in the untick dialog: room for five digits, centred, with
+ * a faint 0 when empty, since blank means 0. It keeps its own text and cursor while you type,
+ * and takes [text] whenever the two disagree. [error] draws the border in the error colour.
  */
 @Composable
-private fun CountBox(name: String, text: String, onTyped: (String) -> Unit, onDone: () -> Unit) {
+internal fun CountBox(
+    name: String,
+    text: String,
+    onTyped: (String) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+    error: Boolean = false,
+) {
     var field by remember { mutableStateOf(TextFieldValue(text)) }
     LaunchedEffect(text) {
         if (field.text != text) field = TextFieldValue(text)
@@ -163,18 +177,26 @@ private fun CountBox(name: String, text: String, onTyped: (String) -> Unit, onDo
             Box(
                 Modifier
                     .border(
-                        width = if (focused) CountBoxFocusedBorder else DividerDefaults.Thickness,
-                        color = if (focused) AppTheme.colors.accent else AppTheme.colors.border,
+                        width = if (focused || error) CountBoxFocusedBorder else DividerDefaults.Thickness,
+                        color = when {
+                            error -> AppTheme.colors.statusMissing
+                            focused -> AppTheme.colors.accent
+                            else -> AppTheme.colors.border
+                        },
                         shape = AppTheme.shapes.cell,
                     )
                     .padding(horizontal = AppTheme.spacing.xs),
                 contentAlignment = Alignment.Center,
-            ) { inner() }
+            ) {
+                if (field.text.isEmpty()) {
+                    Text(stringResource(R.string.day_count_blank), style = AppTheme.type.body, color = AppTheme.colors.statusRecorded)
+                }
+                inner()
+            }
         },
-        modifier = Modifier
+        modifier = modifier
             .size(CountBoxWidth, CountBoxHeight)
             .onFocusChanged { if (it.isFocused) selectAll = true }
-            .testTag(COUNT_BOX_TAG)
             .semantics { contentDescription = countLabel },
     )
 }

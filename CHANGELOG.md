@@ -26,6 +26,7 @@ Planned versions (spec §10):
 ### Changed
 
 - Counts on a day can no longer be changed by a stray tap. Tap ✎ at the top right to edit them, then 保存 to keep the changes or 取消 to drop them. Leaving with unsaved changes asks 放弃修改？ first. Ticking a goal still takes one tap.
+- The 实际完成多少？ box, shown when you untick a goal, is now small and centred with "/ 21 遍" beside it, like the boxes on a day. The keyboard's Done key saves.
 
 ## [0.1.1] - 2026-12-13
 

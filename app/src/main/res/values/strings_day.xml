@@ -11,6 +11,8 @@
     <string name="day_back_to_calendar">日历</string>
     <string name="day_previous">前一天</string>
     <string name="day_next">后一天</string>
+    <!-- Shown faintly in an empty number box: blank counts as 0. -->
+    <string name="day_count_blank">0</string>
     <!-- Read out for a goal's number box and checkbox. Goal name. -->
     <string name="day_count_for">%1$s 完成数</string>
     <string name="day_done_for">%1$s 完成</string>
