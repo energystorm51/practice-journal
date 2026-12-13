@@ -23,6 +23,8 @@ Planned versions (spec §10):
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
 ### Fixed
 
 - 日历's date cells are square instead of tall and narrow.
