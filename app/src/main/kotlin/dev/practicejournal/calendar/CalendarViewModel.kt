@@ -38,7 +38,7 @@ sealed interface CellMark {
     data object Lotus : CellMark
     data class Today(val met: Int, val total: Int) : CellMark
 
-    /** A missed day. Grey until Stage 3, which splits it into grey and red by reason. */
+    /** A missed day. Grey until Stage 5, which splits it into grey and red by reason. */
     data object MissedDot : CellMark
     data object Nothing : CellMark
 }

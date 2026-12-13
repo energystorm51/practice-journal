@@ -10,7 +10,7 @@ A release goes out whenever there is something worth having on the phone, and ma
 - **MINOR** goes up when the release adds something new to use, such as a new screen, setting or notification, or finishes a stage (spec §10). Existing data and exports keep working.
 - **PATCH** goes up when the release only fixes or improves what's already there: bugs, wording, layout, or how an existing screen behaves.
 
-Stages aren't tied to version numbers, except that finishing Stage 5 (v1) is 1.0.0.
+Stages aren't tied to version numbers, except that finishing Stage 3 (v1: reminders, then export and import) is 1.0.0.
 
 ## [Unreleased]
 

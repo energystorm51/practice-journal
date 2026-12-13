@@ -1,6 +1,6 @@
 # 功课本 (practice-journal): design spec
 
-- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception, post-v1 backlog, feature folders)
+- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception, post-v1 backlog, feature folders); 2026-12-14 (v1 is the core: reminders and export; stages reordered)
 - **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
@@ -15,43 +15,36 @@ A personal tool for tracking daily foundation homework (功课) in recitation an
 
 ## 2. Scope
 
-### v1 (MVP)
+### v1 (MVP): the core
+
+Agreed with the user on 2026-12-14: v1 is what the app can't do without, recording the day, being reminded, and keeping the records safe off the phone.
 
 1. **日历 (Calendar):** the home screen.
 2. **Day screen.**
-3. **周报 (Weekly report):** a list of weeks and a detail page for each week.
-4. **功课 (Goals):** goal management.
-5. **设置 (Settings).**
-6. **Notifications:**
-   - reminders
-   - the next-morning catch-up prompt
-   - the weekly report
-7. **Missed-day catch-up sheet.**
-8. **Built-in content:**
-   - practice types and their units
-   - words of wisdom
-   - special dates
-9. **A translation layer.** All UI text comes from string resources, and Mandarin is the base language.
+3. **功课 (Goals):** goal management, including reordering within each type.
+4. **设置 (Settings)**, including the theme choice: light, dark, or follow the phone.
+5. **Reminders** during the day (§3.6).
+6. **Export and import** (§3.10).
+7. **Built-in content:** the practice types and their units.
+8. **A translation layer.** All UI text comes from string resources, and Mandarin is the base language.
+9. **An app icon** in the 暖金 · 金莲 style, as an adaptive icon with a monochrome layer for themed icons.
+10. **A security review** of the whole app: the manifest and exported components, backup rules (`allowBackup`), the file handling for export and import, and the release signing setup.
 
 v1 is built and installed in stages; see §10.
 
 ### After v1 (planned, see §10)
 
-- **Stage 6:** export all data to a JSON file, and import from one (§3.10).
-- **Stage 7:** long-term goals (§3.11). Designed in its own spec after v1 has been in use.
+These make the app nicer to use. The core doesn't depend on them.
 
-### Backlog (after v1 is out)
-
-Agreed with the user on 2026-12-12. Not part of any stage yet; don't build these before v1 (1.0.0) is released.
-
-1. **App icon.** The app has no launcher icon yet and shows Android's default. Draw one in the 暖金 · 金莲 style, as an adaptive icon with a monochrome layer for themed icons.
-2. **Theme choice in 设置.** Let the user pick light, dark, or follow the phone. This changes §4 ("a dark version follows the phone's setting") and adds a setting to §4.5 and §6.2.
-3. **Security review.** Review the whole app: the manifest and exported components, backup rules (`allowBackup`), the file handling for export and import (§3.10), and the release signing setup.
+- **Stage 4:** long-term goals (§3.11). Starts with discovery: its own spec, written first after 1.0.0. That spec decides when it's built.
+- **Stage 5:** reasons for missed days (§3.5), the red and grey dots, the catch-up sheet (§4.6) and the catch-up prompt on the morning reminder.
+- **Stage 6:** the weekly report (§4.3) and its Sunday notification.
+- **Stage 7:** the lunar calendar and special dates (§3.9), and words of wisdom (§3.8).
 
 ### Later ideas (do not build unless the user asks)
 
 - A partial-day mark, such as a bud, when some goals were met but not all
-- Google account backup (Android Auto Backup). The scope is to be explored first. Until then, the manifest keeps `android:allowBackup="true"` as a free safety net, but nothing relies on it: export (Stage 6) is the planned backup.
+- Google account backup (Android Auto Backup). The scope is to be explored first. Until then, the manifest keeps `android:allowBackup="true"` as a free safety net, but nothing relies on it: export (Stage 3) is the planned backup.
 - An English UI (`values-en/`), with translated quotes and special dates
 
 ### Not in scope
@@ -167,16 +160,16 @@ All times below are adjustable in 设置.
 - The calendar footer shows the next 初一.
 - Lunar dates come from Android's built-in `android.icu.util.ChineseCalendar`.
 
-### 3.10 Export and import (Stage 6)
+### 3.10 Export and import (Stage 3)
 
 - **Export** (设置 → 导出数据) writes one JSON file through Android's "save file" screen (Storage Access Framework). You choose where it goes, for example Downloads, or Google Drive if its app is installed. Our app needs no permission and no network access for this.
-- The file holds a `formatVersion`, every table (§6.1) and the settings (§6.2). It's read and written with Android's built-in `org.json`.
+- The file holds a `formatVersion`, every table (§6.1) and the settings (§6.2). Reasons and notes are included from the start, even while empty, so the later stages that fill them don't change the format. It's read and written with Android's built-in `org.json`.
 - **Import** (设置 → 导入数据): pick a file, see a summary of what's in it (number of goals, number of days with records, the date range), then confirm 将替换当前全部数据 ("this replaces all current data"). Everything is replaced in **one database transaction**, then alarms are re-armed.
 - A broken file, or one with a newer `formatVersion` than the app knows, is refused with a message, and nothing changes.
 
-### 3.11 Long-term goals (Stage 7, design after v1)
+### 3.11 Long-term goals (Stage 4, discovery first after v1)
 
-Recorded here so it isn't lost. It gets its own spec, written after v1 has been used for a while.
+Recorded here so it isn't lost. It gets its own spec, the first thing written after 1.0.0.
 
 - A **long-term goal** has a practice type, a name, a **total** (for example 49 张) and an optional **target date**.
 - **Pace:**
@@ -188,7 +181,7 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
   - Does an amount logged for a long-term goal also count toward a daily goal of the same type?
   - What happens when the target date passes before the total is reached?
   - Does it show on the calendar and in the weekly report?
-- Nothing in Stages 0–6 blocks it. It adds new tables through a tested migration, and a new export `formatVersion`.
+- Nothing in Stages 0–3 blocks it. It adds new tables through a tested migration, and a new export `formatVersion`.
 
 ## 4. Screens
 
@@ -206,7 +199,7 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 - Each cell shows:
   - the solar date
   - the lunar label
-  - the status mark (🪷, grey dot, red dot, or "x/y" for today). Until Stage 3 every missed day has a grey dot; Stage 3 splits it into grey (reason recorded) and red (no reason yet).
+  - the status mark (🪷, grey dot, red dot, or "x/y" for today). Until Stage 5 every missed day has a grey dot; Stage 5 splits it into grey (reason recorded) and red (no reason yet).
 - The header shows the streak (连续 N 天 🪷) and the 📿 开示 button.
 - The footer shows 本月圆满 N 天 and the next 初一.
 - Tapping a date opens its day screen. Future dates can't be tapped.
@@ -244,12 +237,12 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 ### 4.5 设置 (Settings)
 
 - First reminder time (08:00) and interval in hours (4 h). Reminders repeat at that interval until before midnight.
-- Weekly report time (Sunday, 22:00)
-- 原因管理 (manage reasons): add, rename, remove (hide)
+- Weekly report time (Sunday, 22:00), from Stage 6
+- 原因管理 (manage reasons): add, rename, remove (hide), from Stage 5
 - 语言 (language): a link to Android's own *App languages* page for this app. Only Mandarin in v1.
 - Shortcuts to the notification settings and the HyperOS 自启动 and 省电策略 pages
 - A banner when notifications are turned off, with a link to fix it
-- 导出数据 and 导入数据 (Stage 6)
+- 导出数据 and 导入数据 (Stage 3)
 
 ### 4.6 Missed-days catch-up sheet
 
@@ -390,7 +383,7 @@ core/src/main/kotlin/dev/practicejournal/core/
   lunar/
     model/         LunarDate, SpecialDate
     data/          lunar dates (android.icu), the special-dates list
-  backup/          export and import (Stage 6), used by SettingsRepository
+  backup/          export and import (Stage 3), used by SettingsRepository
   database/        the one Room database and its migrations, shared by every feature;
                    PracticeDatabase is its only public class, which AppContainer opens
   Today.kt         today: Flow<LocalDate>, emits again at 00:00, built on java.time.Clock
@@ -408,7 +401,7 @@ core/src/main/kotlin/dev/practicejournal/core/
 | `DaysRepository` | `day(date)`: due goals with target, count and done, plus status, reasons and note. `month(yearMonth)`: each day's status, lunar date and special-date code, plus the month's lotus count and the next 初一. The streak. Missed days with no reason (catch-up). | set a count, save several counts at once (edit mode), tick, save a day's reasons and note |
 | `WeeksRepository` | the list of weeks, and one week's summary | none |
 | `ReasonsRepository` | visible reasons, all reasons | add, rename, hide, seed the defaults on first run (labels passed in from `app`'s strings) |
-| `SettingsRepository` | settings | update a setting; export and import (Stage 6) |
+| `SettingsRepository` | settings | update a setting; export and import (Stage 3) |
 
 ### 5.4 App (`:app`)
 
@@ -478,7 +471,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 | `day_reason` | `date`, `reasonId`, `label` | (`date`, `reasonId`) | One row per reason picked for a day. The label is a snapshot taken when picked. |
 | `day_note` | `date`, `note` | `date` | At most one note per day. |
 
-- **All six tables exist from Stage 1**, so Stages 1–6 need no migrations.
+- **All six tables exist from Stage 1.** The first migration (version 1 → 2) adds the goals' sort order for reordering.
 - **The data is never thrown away:** Room exports its schema into the repo (`core/schemas/`), destructive migrations are never allowed, and every schema change ships with a migration and a migration test.
 
 ### 6.2 Settings (DataStore)
@@ -520,7 +513,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
   - reminder times for a day
   - the count↔tick rules
 - **Repositories:** tested against a real in-memory Room database through Robolectric, with a fixed clock. These run in plain `./gradlew test`, with no phone or emulator.
-- **Export and import (Stage 6):** a round-trip test checks that importing an export gives back exactly the same data.
+- **Export and import (Stage 3):** a round-trip test checks that importing an export gives back exactly the same data.
 - **Migrations:** from the first schema change on, every migration gets a test.
 - **Translation:** Lint `MissingTranslation` and `ExtraTranslation` as errors.
 - **UI:** a few Compose tests for count↔checkbox sync, the catch-up sheet, and turning the progress ring into a lotus.
@@ -542,18 +535,19 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 ## 10. Release stages
 
-Each stage ends with a signed APK that installs over the previous one, and releases can also go out between stages (§9). The versions shown are the ones already released, plus 1.0.0 for v1. A stage is finished when its "done when" holds on the Redmi.
+Each stage ends with a signed APK that installs over the previous one, and releases can also go out between stages (§9). The versions shown are the ones already released, plus 1.0.0 for v1, which Stage 3 completes. The order was agreed on 2026-12-14: the core (Stages 2–3) first, then the extras. A stage is finished when its "done when" holds on the Redmi.
 
 | Stage | Version | What it adds | Done when |
 |---|---|---|---|
 | **0. Setup** | 0.0.1 | Toolchain, Gradle project with `:app` and `:core`, the 暖金 theme, the release keystore, an empty app with the 4 tabs | A signed APK installs on the Redmi and opens. |
 | **1. Daily loop** | 0.1.0 | 功课 (add, edit, delete goals); the day screen (number box ↔ checkbox, the untick dialog, the progress ring turning into the drawn lotus); 日历 with 🪷, today's x/y and a plain dot for missed days, plus the streak and 本月圆满 N 天. All six tables (§6.1). | It can replace paper for daily use. |
-| **2. Reminders** | — | 设置 (first reminder time, interval, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
-| **3. Reasons** | — | Reason chips and note on missed days; red and grey dots; the catch-up sheet (on open and from the morning reminder); 原因管理 | Missed days get their reasons recorded. |
-| **4. Weekly report** | — | 周报 list and detail; the Sunday notification and its time setting | The Sunday report arrives and matches the calendar. |
-| **5. Lunar and wisdom** | 1.0.0 | Lunar labels, 初一 and 十五 highlights, the next 初一, special-date support (empty list), the 开示 sheet with placeholder quotes, 📿 and 换一句, a dark-mode check | v1 is feature-complete. |
-| **6. Export and import** | — | §3.10 | An export from the phone imports back exactly, and a broken file is refused. |
-| **7. Long-term goals** | to be decided | §3.11, designed in its own spec after v1 has been in use | Defined in that spec. |
+| *(between 1 and 2)* | — | Reordering goals within each type, by a drag handle in 功课 (§4.4). The day screen uses the same order. | Goals stay in the chosen order after a restart. |
+| **2. Reminders** | — | 设置 (first reminder time, interval, the theme choice, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
+| **3. Export and import** | 1.0.0 | §3.10; the app icon; the security review; a dark-mode check of every screen | An export from the phone imports back exactly, a broken file is refused, and the review's findings are fixed. v1 is complete. |
+| **4. Long-term goals** | — | §3.11. Discovery first: its own spec, which decides when it's built | Defined in that spec. |
+| **5. Reasons** | — | Reason chips and note on missed days; red and grey dots; the catch-up sheet (on open and from the morning reminder); 原因管理 | Missed days get their reasons recorded. |
+| **6. Weekly report** | — | 周报 list and detail; the Sunday notification and its time setting | The Sunday report arrives and matches the calendar. |
+| **7. Lunar and wisdom** | — | Lunar labels, 初一 and 十五 highlights, the next 初一, special-date support (empty list), the 开示 sheet with placeholder quotes, 📿 and 换一句 | Lunar dates match a printed calendar, and 📿 shows a quote. |
 
 ## 11. Content to be supplied
 

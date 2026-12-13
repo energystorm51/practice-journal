@@ -32,7 +32,7 @@ core/…/core/
     model/                   plain data classes and codes (public)
     rules/                   pure Kotlin business rules (internal)
     data/                    Room entities and DAOs, DataStore (internal)
-  backup/       export/import, Stage 6 (internal)
+  backup/       export/import, Stage 3 (internal)
   database/     the one Room database and its migrations (internal), opened by app through PracticeDatabase
   Today.kt      today: Flow<LocalDate>, built on java.time.Clock
 app/…/
@@ -89,7 +89,7 @@ app/…/
 
 - **Every rule in `rules/` gets JVM unit tests.** Write the test first.
 - **Repositories** are tested against an in-memory Room database through Robolectric, with a fixed clock.
-- **Export/import** gets a round-trip test (Stage 6). **Migrations** get a test each.
+- **Export/import** gets a round-trip test (Stage 3). **Migrations** get a test each.
 - **UI** tests are reserved for the count↔checkbox sync, the catch-up sheet and the progress ring.
 - **`./gradlew test lint` must pass before any commit.**
 
@@ -97,7 +97,9 @@ app/…/
 
 The app is built in stages (spec §10). Each stage ends with a signed APK that installs over the last one. Build only the current stage.
 
-0. Setup · 1. Daily loop · 2. Reminders · 3. Reasons · 4. Weekly report · 5. Lunar and wisdom · 6. Export and import · 7. Long-term goals (its own spec, written after v1 is in use; don't build it before then)
+0. Setup · 1. Daily loop · 2. Reminders · 3. Export and import (**1.0.0**, v1: the core) · 4. Long-term goals (discovery first: its own spec, written right after 1.0.0; don't build it before then) · 5. Reasons · 6. Weekly report · 7. Lunar and wisdom
+
+Goal reordering goes out between Stages 1 and 2, and the theme choice is part of Stage 2's 设置. Stage 3 also adds the app icon and a security review.
 
 ## Versions and the changelog
 
@@ -105,14 +107,12 @@ The app is built in stages (spec §10). Each stage ends with a signed APK that i
   - **PATCH:** fixes and improvements to what's already there, such as layout, wording or how an existing screen behaves.
   - **MINOR:** something new to use, such as a new screen, setting or notification, or a finished stage. Existing data and exports keep working.
   - **MAJOR:** an old export can't be imported, a core rule changes how past days read, or a feature is removed. Ask the user before making a change that needs a major bump.
-  - Stages aren't tied to version numbers, except that finishing Stage 5 (v1) is **1.0.0**.
+  - Stages aren't tied to version numbers, except that finishing Stage 3 (v1) is **1.0.0**.
 - **Every user-visible change** adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the same commit, under `Added`, `Changed`, `Fixed` or `Removed`. Write for the user, not about the code. Internal-only changes (refactors, tests, docs) don't need a line.
 - **To release:**
   1. Rename `[Unreleased]` to `[x.y.z] - YYYY-MM-DD` and start a new empty `[Unreleased]` above it.
   2. Set `versionName` to `x.y.z` and `versionCode` to `MAJOR×10000 + MINOR×100 + PATCH` in `app/build.gradle.kts`. `versionCode` must always go up, or the APK won't install over the last one.
   3. Commit as `Release x.y.z`, then tag it `vx.y.z`.
-
-**Backlog after v1** (spec §2): the app icon, a light/dark/system theme choice, and a security review. Don't start these before 1.0.0 is released.
 
 Not planned (do not build unless the user asks):
 

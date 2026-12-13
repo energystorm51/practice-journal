@@ -16,13 +16,13 @@ The full design is in [`docs/superpowers/specs/2026-12-07-practice-journal-desig
 
 ## Status
 
-The design is approved, and the app hasn't been built yet. It will be built and installed in stages, each one a working APK (spec §10):
+The app is built and installed in stages, each one a working APK (spec §10). Stages 0 and 1 are done: the daily loop is in use (0.1.2). Next:
 
-0. Setup · 1. Daily loop · 2. Reminders · 3. Reasons · 4. Weekly report · 5. Lunar and wisdom · 6. Export and import · 7. Long-term goals
+0. Setup · 1. Daily loop · 2. Reminders · 3. Export and import (**1.0.0**, v1: the core) · 4. Long-term goals (discovery first) · 5. Reasons · 6. Weekly report · 7. Lunar and wisdom
 
-The build commands below will work once Stage 0 is done.
+Goal reordering goes out between Stages 1 and 2.
 
-Versions follow [semantic versioning](https://semver.org/). A release can bundle fixes, improvements and new features, and goes out whenever it's worth installing. Its number follows the biggest change in it; finishing Stage 5 (v1) is 1.0.0. What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
+Versions follow [semantic versioning](https://semver.org/). A release can bundle fixes, improvements and new features, and goes out whenever it's worth installing. Its number follows the biggest change in it; finishing Stage 3 (v1) is 1.0.0. What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## One-time Mac setup
 
@@ -77,7 +77,7 @@ Each time:
 adb shell cmd uimode night yes                               # dark mode (no to switch back)
 ```
 
-The app is then in the emulator's app drawer as 功课本. The debug build is only for the emulator: the phone gets the signed release APK, and a debug build signed with a different key couldn't update it anyway. HyperOS's notification and battery limits can only be tested on the Redmi.
+The app is then in the emulator's app drawer as 功课本. The debug build is only for the emulator: the phone gets the signed release APK, and a debug build signed with a different key couldn't update it anyway. For the same reason, if the emulator has a release build on it, `adb uninstall dev.practicejournal` first (this deletes the emulator's app data), then `installDebug`. HyperOS's notification and battery limits can only be tested on the Redmi.
 
 ## Install on the phone
 
@@ -106,7 +106,7 @@ HyperOS closes background apps aggressively. Without these settings, reminders m
 
 ## Data and backup
 
-All data is stored only on the phone. Uninstalling the app or resetting the phone erases it. Stage 6 adds export to a JSON file (save it to Downloads or Google Drive) and import from one.
+All data is stored only on the phone. Uninstalling the app or resetting the phone erases it. Stage 3 adds export to a JSON file (save it to Downloads or Google Drive) and import from one.
 
 ## Working on this with Claude
 
