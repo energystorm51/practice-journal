@@ -1,0 +1,52 @@
+package dev.practicejournal.core.goals.rules
+
+import dev.practicejournal.core.goals.model.PracticeType
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class GoalRulesTest {
+
+    private fun d(text: String) = LocalDate.parse("2026-$text")
+
+    private val oneTarget = listOf(TargetChange(d("12-01"), 21))
+    private val changedOn8th = oneTarget + TargetChange(d("12-08"), 30)
+
+    @Test fun `one target applies after it starts`() = assertEquals(21, targetOn(oneTarget, d("12-05")))
+
+    @Test fun `the day before a change keeps the old target`() = assertEquals(21, targetOn(changedOn8th, d("12-07")))
+
+    @Test fun `a change applies on its own day`() = assertEquals(30, targetOn(changedOn8th, d("12-08")))
+
+    @Test fun `a change applies after its day`() = assertEquals(30, targetOn(changedOn8th, d("12-09")))
+
+    @Test fun `no target before the first one`() = assertNull(targetOn(oneTarget, d("11-30")))
+
+    @Test fun `history order doesn't matter`() = assertEquals(30, targetOn(changedOn8th.reversed(), d("12-09")))
+
+    @Test fun `not due before its start`() = assertFalse(isDue(d("12-08"), null, d("12-07")))
+
+    @Test fun `due on its start day`() = assertTrue(isDue(d("12-08"), null, d("12-08")))
+
+    @Test fun `due the day before deletion`() = assertTrue(isDue(d("12-01"), d("12-10"), d("12-09")))
+
+    @Test fun `not due from its deletion day`() = assertFalse(isDue(d("12-01"), d("12-10"), d("12-10")))
+
+    @Test fun `deleting with nothing done today removes it from today`() =
+        assertEquals(d("12-10"), deletionDate(today = d("12-10"), todaysCount = 0))
+
+    @Test fun `deleting after partial work today keeps it on today`() =
+        assertEquals(d("12-11"), deletionDate(today = d("12-10"), todaysCount = 3))
+
+    @Test fun `deleting after completing today keeps it on today`() =
+        assertEquals(d("12-11"), deletionDate(today = d("12-10"), todaysCount = 21))
+
+    @Test fun `practice type codes are fixed`() =
+        assertEquals(listOf("nianjing", "xiaofangzi", "baihua"), PracticeType.entries.map { it.code })
+
+    @Test fun `practice type comes back from its code`() =
+        PracticeType.entries.forEach { assertEquals(it, PracticeType.fromCode(it.code)) }
+}

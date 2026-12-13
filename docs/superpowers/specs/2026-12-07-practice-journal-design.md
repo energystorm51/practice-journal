@@ -462,7 +462,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 | Table | Columns | Primary key | Notes |
 |---|---|---|---|
-| `goal` | `id`, `practiceType` (code), `name`, `startDate`, `deletedDate?` | `id` | A non-null `deletedDate` means the goal is deleted from that date on (§3.1). |
+| `goal` | `id`, `practiceType` (code), `name`, `startDate`, `deletedDate?` | `id` | A non-null `deletedDate` means the goal is deleted from that date on (§3.1). `practiceType` is `nianjing`, `xiaofangzi` or `baihua`; these codes never change, because exports store them. |
 | `goal_target` | `goalId`, `effectiveFrom`, `target` | (`goalId`, `effectiveFrom`) | Target history. The target on date d is the latest row with `effectiveFrom ≤ d`. |
 | `goal_count` | `goalId`, `date`, `count` | (`goalId`, `date`) | One row per goal per day, created on first entry. A missing row means 0. |
 | `reason` | `id`, `label`, `hidden` | `id` | The editable list. `hidden` removes it from the picker. |
