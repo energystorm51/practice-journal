@@ -101,10 +101,11 @@ The app is built in stages (spec §10). Each stage ends with a signed APK that i
 
 ## Versions and the changelog
 
-- **Semantic versioning** (`MAJOR.MINOR.PATCH`). The rules and the planned version for each stage are at the top of [`CHANGELOG.md`](CHANGELOG.md): Stage 0 is 0.0.1, Stages 1–4 are 0.1.0–0.4.0, Stage 5 is 1.0.0 (v1), Stage 6 is 1.1.0, and Stage 7 is to be decided.
-  - **PATCH:** bug fixes and text corrections, nothing new.
-  - **MINOR:** a new feature that keeps existing data and exports working. Each stage is one minor version.
+- **Semantic versioning** (`MAJOR.MINOR.PATCH`), with the rules at the top of [`CHANGELOG.md`](CHANGELOG.md). **Release when there's something worth having on the phone.** A release can mix fixes, improvements and new features; don't hold a finished change back to fit a version or a stage. The number follows the biggest change in the release:
+  - **PATCH:** fixes and improvements to what's already there, such as layout, wording or how an existing screen behaves.
+  - **MINOR:** something new to use, such as a new screen, setting or notification, or a finished stage. Existing data and exports keep working.
   - **MAJOR:** an old export can't be imported, a core rule changes how past days read, or a feature is removed. Ask the user before making a change that needs a major bump.
+  - Stages aren't tied to version numbers, except that finishing Stage 5 (v1) is **1.0.0**.
 - **Every user-visible change** adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the same commit, under `Added`, `Changed`, `Fixed` or `Removed`. Write for the user, not about the code. Internal-only changes (refactors, tests, docs) don't need a line.
 - **To release:**
   1. Rename `[Unreleased]` to `[x.y.z] - YYYY-MM-DD` and start a new empty `[Unreleased]` above it.

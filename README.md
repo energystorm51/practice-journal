@@ -22,7 +22,7 @@ The design is approved, and the app hasn't been built yet. It will be built and 
 
 The build commands below will work once Stage 0 is done.
 
-Versions follow [semantic versioning](https://semver.org/). Each stage is a minor version: Stages 1–4 are 0.1.0–0.4.0, Stage 5 is 1.0.0 (v1), and Stage 6 is 1.1.0. Bug fixes are patch versions. What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
+Versions follow [semantic versioning](https://semver.org/). A release can bundle fixes, improvements and new features, and goes out whenever it's worth installing. Its number follows the biggest change in it; finishing Stage 5 (v1) is 1.0.0. What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## One-time Mac setup
 

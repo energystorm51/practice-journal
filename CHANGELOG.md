@@ -4,22 +4,13 @@ All notable changes to 功课本 are recorded here. The format follows [Keep a C
 
 ## Versioning
 
+A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features. Its number follows the biggest change in it:
+
 - **MAJOR** goes up when something that worked stops working or changes meaning: an old export can't be imported, a core rule (lotus, streak, week) changes how past days read, or a feature is removed.
-- **MINOR** goes up for a new feature that keeps existing data and exports working. Each release stage is one minor version.
-- **PATCH** goes up for bug fixes and text corrections that add nothing new.
+- **MINOR** goes up when the release adds something new to use, such as a new screen, setting or notification, or finishes a stage (spec §10). Existing data and exports keep working.
+- **PATCH** goes up when the release only fixes or improves what's already there: bugs, wording, layout, or how an existing screen behaves.
 
-Planned versions (spec §10):
-
-| Version | Stage |
-|---|---|
-| 0.0.1 | 0. Setup (an empty app, not a feature release) |
-| 0.1.0 | 1. Daily loop |
-| 0.2.0 | 2. Reminders |
-| 0.3.0 | 3. Reasons |
-| 0.4.0 | 4. Weekly report |
-| 1.0.0 | 5. Lunar and wisdom (v1 is feature-complete) |
-| 1.1.0 | 6. Export and import |
-| to be decided | 7. Long-term goals (its own spec) |
+Stages aren't tied to version numbers, except that finishing Stage 5 (v1) is 1.0.0.
 
 ## [Unreleased]
 
