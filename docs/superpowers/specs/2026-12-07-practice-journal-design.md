@@ -109,6 +109,7 @@ Agreed with the user on 2026-12-12. Not part of any stage yet; don't build these
 
 - The streak is the number of consecutive lotus days counted back from yesterday, plus 1 if today is already a lotus.
 - An unfinished today doesn't break the streak until midnight.
+- A day with no goals due isn't a lotus, so it ends the streak.
 - Editing a past day into a lotus can join two streaks together.
 
 ### 3.5 Reasons for missed days
