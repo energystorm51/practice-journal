@@ -26,7 +26,8 @@ import kotlinx.coroutines.flow.first
  */
 class DaysRepository internal constructor(
     private val db: AppDatabase,
-    private val today: Flow<LocalDate>,
+    /** Today's date, moving at 00:00; screens use it to stop at today. */
+    val today: Flow<LocalDate>,
 ) {
     constructor(database: PracticeDatabase, today: Flow<LocalDate>) : this(database.room, today)
 

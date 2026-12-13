@@ -26,6 +26,7 @@ Planned versions (spec §10):
 ### Added
 
 - Add, edit and delete your daily goals in 功课. A new goal or a new target counts from today, and deleting a goal keeps its past records.
+- Record each day's count for every goal, by typing it or ticking the box. The ring fills as goals are met and turns into the lotus when they all are.
 
 ## [0.0.1] - 2026-12-12
 

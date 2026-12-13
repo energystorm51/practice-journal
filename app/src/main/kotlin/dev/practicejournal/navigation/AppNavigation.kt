@@ -18,9 +18,11 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dev.practicejournal.calendar.CalendarScreen
+import dev.practicejournal.day.DayScreen
 import dev.practicejournal.goals.GoalsScreen
 import dev.practicejournal.settings.SettingsScreen
 import dev.practicejournal.theme.AppTheme
@@ -38,7 +40,19 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             startDestination = Tab.Calendar.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable(Tab.Calendar.route) { CalendarScreen() }
+            navigation(startDestination = CALENDAR_MONTH_ROUTE, route = Tab.Calendar.route) {
+                composable(CALENDAR_MONTH_ROUTE) { CalendarScreen() }
+                composable(DAY_ROUTE) {
+                    DayScreen(
+                        onOpenDay = { date ->
+                            // Moving day by day replaces the day screen, so Back returns to the month.
+                            navController.navigate(dayRoute(date)) {
+                                popUpTo(DAY_ROUTE) { inclusive = true }
+                            }
+                        },
+                    )
+                }
+            }
             composable(Tab.Weekly.route) { WeeklyListScreen() }
             composable(Tab.Goals.route) { GoalsScreen() }
             composable(Tab.Settings.route) { SettingsScreen() }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
+    <!-- The progress ring: goals met / goals due. -->
+    <string name="day_ring_progress">%1$d / %2$d</string>
+    <!-- Read out for the lotus that replaces the ring when every goal is met. -->
+    <string name="day_complete">圆满</string>
+    <string name="day_nothing_due">这天没有功课</string>
+    <!-- After the number box: / 21 遍. Target, unit. -->
+    <string name="day_of_target">/ %1$d %2$s</string>
+    <string name="day_previous">前一天</string>
+    <string name="day_next">后一天</string>
+    <!-- Read out for a goal's number box and checkbox. Goal name. -->
+    <string name="day_count_for">%1$s 完成数</string>
+    <string name="day_done_for">%1$s 完成</string>
+
+    <string name="day_untick_title">实际完成多少？</string>
+    <!-- Goal name, target, unit. -->
+    <string name="day_untick_message">「%1$s」目标 %2$d %3$s，请输入实际完成的数量。</string>
+    <!-- Target. -->
+    <string name="day_untick_error">须少于 %1$d</string>
+</resources>
