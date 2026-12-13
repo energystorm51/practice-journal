@@ -91,7 +91,7 @@ Agreed with the user on 2026-12-12. Not part of any stage yet; don't build these
   - Typing a count that reaches the target ticks the checkbox.
   - Ticking the checkbox sets the count to the target.
   - Unticking asks for the real count, which must be below the target.
-  - The number box takes whole numbers from 0 to 99,999. Clearing it means 0, and anything else is ignored, so the box keeps its last good value.
+  - The number box takes whole numbers from 0 to 99,999. Clearing it means 0, and anything else is ignored, so the box keeps its last good value. Tapping the box selects its number, so typing replaces it. Tapping anywhere else on the screen, or the keyboard's Done key, lets go of the box: the cursor goes and the keyboard closes.
 - Only the count is stored. The tick is always `count ≥ target`.
 - **Any past day can be edited**: counts, ticks, reasons and notes.
 

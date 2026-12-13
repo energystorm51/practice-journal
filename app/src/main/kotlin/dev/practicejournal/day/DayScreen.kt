@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.practicejournal.R
@@ -43,27 +45,33 @@ fun DayScreen(
     viewModel: DayViewModel = viewModel(factory = DayViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val focus = rememberFocusHolder()
+    // Leaving the screen (another day, another tab, Back) takes the cursor away at once,
+    // instead of leaving it blinking while the screen fades out.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { focus.release() }
 
     Column(
         modifier
             .fillMaxSize()
+            .holdsFocus(focus)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = AppTheme.spacing.screenEdge),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.l),
     ) {
-        BackToMonth(onClick = { onBackToMonth() })
+        BackToMonth(onClick = { focus.release(); onBackToMonth() })
         DateTitle(
             date = state.date,
             canGoNext = state.canGoNext,
-            onPrevious = { onOpenDay(state.date.minusDays(1)) },
-            onNext = { onOpenDay(state.date.plusDays(1)) },
+            onPrevious = { focus.release(); onOpenDay(state.date.minusDays(1)) },
+            onNext = { focus.release(); onOpenDay(state.date.plusDays(1)) },
         )
         if (!state.loading) {
             ProgressRing(met = state.met, total = state.total)
             state.groups.forEach { group ->
                 GoalGroupCard(
                     group = group,
+                    onDone = focus::release,
                     onCountTyped = viewModel::onCountTyped,
                     onTick = viewModel::onTick,
                     onUntick = viewModel::onUntick,
@@ -133,6 +141,7 @@ private fun GoalGroupCard(
     onCountTyped: (Long, String) -> Unit,
     onTick: (Long) -> Unit,
     onUntick: (Long) -> Unit,
+    onDone: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
         Text(
@@ -158,6 +167,7 @@ private fun GoalGroupCard(
                         onCountTyped = { onCountTyped(goal.goalId, it) },
                         onTick = { onTick(goal.goalId) },
                         onUntick = { onUntick(goal.goalId) },
+                        onDone = onDone,
                         modifier = Modifier.padding(horizontal = AppTheme.spacing.l, vertical = AppTheme.spacing.s),
                     )
                 }

@@ -1,14 +1,21 @@
 package dev.practicejournal.day
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,11 +26,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -33,19 +42,21 @@ import dev.practicejournal.components.unitRes
 import dev.practicejournal.core.goals.model.GoalLimits
 import dev.practicejournal.core.goals.model.PracticeType
 import dev.practicejournal.theme.AppTheme
-import dev.practicejournal.theme.outlinedFieldColors
 
 internal const val COUNT_BOX_TAG = "count_box"
 internal const val CHECKBOX_TAG = "count_checkbox"
 
-/** Room for five digits, the most a count can have. */
-private val CountBoxWidth = 96.dp
+/** Room for five digits, the most a count can have, and no taller than the checkbox. */
+private val CountBoxWidth = 68.dp
+private val CountBoxHeight = 36.dp
+private val CountBoxFocusedBorder = 2.dp
 
 /**
  * One goal on one day: its name, a number box, "/ target unit" and a checkbox, kept in step
  * (spec §3.2). Typing reports the text; ticking reports a tick; unticking asks the parent,
  * which opens the dialog. The box keeps its own text while you type, so the cursor doesn't
- * jump when the database answers, and takes [count] whenever the two disagree.
+ * jump when the database answers, and takes [count] whenever the two disagree. [onDone] is the
+ * keyboard's Done key; the screen takes the focus back (see [FocusHolder]).
  */
 @Composable
 fun CountRow(
@@ -57,6 +68,7 @@ fun CountRow(
     onCountTyped: (String) -> Unit,
     onTick: () -> Unit,
     onUntick: () -> Unit,
+    onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var field by remember { mutableStateOf(TextFieldValue(count.toString())) }
@@ -73,6 +85,8 @@ fun CountRow(
         }
     }
     val countLabel = stringResource(R.string.day_count_for, name)
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
     val doneLabel = stringResource(R.string.day_done_for, name)
 
     Row(
@@ -81,7 +95,7 @@ fun CountRow(
         horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.s),
     ) {
         Text(name, style = AppTheme.type.body, color = AppTheme.colors.textPrimary, modifier = Modifier.weight(1f))
-        OutlinedTextField(
+        BasicTextField(
             value = field,
             onValueChange = { new ->
                 val digits = new.text.trim()
@@ -96,12 +110,25 @@ fun CountRow(
                 }
             },
             singleLine = true,
-            textStyle = AppTheme.type.body.copy(textAlign = TextAlign.End),
-            shape = AppTheme.shapes.cell,
-            colors = outlinedFieldColors(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            textStyle = AppTheme.type.body.copy(color = AppTheme.colors.textPrimary, textAlign = TextAlign.Center),
+            cursorBrush = SolidColor(AppTheme.colors.accentText),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            interactionSource = interaction,
+            decorationBox = { inner ->
+                Box(
+                    Modifier
+                        .border(
+                            width = if (focused) CountBoxFocusedBorder else DividerDefaults.Thickness,
+                            color = if (focused) AppTheme.colors.accent else AppTheme.colors.border,
+                            shape = AppTheme.shapes.cell,
+                        )
+                        .padding(horizontal = AppTheme.spacing.xs),
+                    contentAlignment = Alignment.Center,
+                ) { inner() }
+            },
             modifier = Modifier
-                .width(CountBoxWidth)
+                .size(CountBoxWidth, CountBoxHeight)
                 .onFocusChanged { if (it.isFocused) selectAll = true }
                 .testTag(COUNT_BOX_TAG)
                 .semantics { contentDescription = countLabel },
