@@ -10,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,9 +32,10 @@ import dev.practicejournal.weekly.WeeklyListScreen
 /** The app's frame: the bottom tabs and the screen above them. 日历 is home. */
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
+    val leaveGuard = remember { LeaveGuard() }
     Scaffold(
         containerColor = AppTheme.colors.background,
-        bottomBar = { TabBar(navController) },
+        bottomBar = { TabBar(navController, leaveGuard) },
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -53,6 +55,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                             }
                         },
                         onBackToMonth = { navController.popBackStack(CALENDAR_MONTH_ROUTE, inclusive = false) },
+                        leaveGuard = leaveGuard,
                     )
                 }
             }
@@ -64,7 +67,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 }
 
 @Composable
-private fun TabBar(navController: NavHostController) {
+private fun TabBar(navController: NavHostController, leaveGuard: LeaveGuard) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = backStackEntry?.destination
 
@@ -75,27 +78,30 @@ private fun TabBar(navController: NavHostController) {
                 val selected = current?.hierarchy?.any { it.route == tab.route } == true
                 NavigationBarItem(
                     selected = selected,
-                    onClick = {
-                        if (selected) {
-                            // Tapping the tab you're on goes back to its first screen:
-                            // 日历 from a day returns to the month.
-                            if (tab == Tab.Calendar) navController.popBackStack(CALENDAR_MONTH_ROUTE, inclusive = false)
-                            return@NavigationBarItem
-                        }
-                        navController.navigate(tab.route) {
-                            // One copy of each tab, each keeping its scroll and state,
-                            // and Back from any tab returns to 日历 before leaving the app.
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onClick = { leaveGuard.leave { onTab(navController, tab, selected) } },
                     icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                     label = { Text(stringResource(tab.label)) },
                 )
             }
         }
+    }
+}
+
+/** What a tab tap does once nothing on screen is holding it back. */
+private fun onTab(navController: NavHostController, tab: Tab, selected: Boolean) {
+    if (selected) {
+        // Tapping the tab you're on goes back to its first screen:
+        // 日历 from a day returns to the month.
+        if (tab == Tab.Calendar) navController.popBackStack(CALENDAR_MONTH_ROUTE, inclusive = false)
+        return
+    }
+    navController.navigate(tab.route) {
+        // One copy of each tab, each keeping its scroll and state,
+        // and Back from any tab returns to 日历 before leaving the app.
+        popUpTo(navController.graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
     }
 }

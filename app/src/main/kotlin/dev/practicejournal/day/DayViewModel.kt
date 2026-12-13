@@ -28,9 +28,16 @@ data class DayUiState(
     val canGoNext: Boolean = false,
     val met: Int = 0,
     val total: Int = 0,
+    /** In edit mode, the ring and the ticks follow the boxes, not what's saved. */
     val groups: List<GoalGroup> = emptyList(),
     val untick: UntickState? = null,
-)
+    /** Non-null in edit mode (spec §3.2): each box's text by goal id. */
+    val drafts: Map<Long, String>? = null,
+    /** In edit mode, whether any box differs from what's saved. */
+    val hasChanges: Boolean = false,
+) {
+    val editing: Boolean get() = drafts != null
+}
 
 /** The open untick dialog. Nothing is saved until it's confirmed. */
 data class UntickState(val goal: GoalDay, val error: Boolean = false)
@@ -38,9 +45,11 @@ data class UntickState(val goal: GoalDay, val error: Boolean = false)
 class DayViewModel(private val date: LocalDate, private val days: DaysRepository) : ViewModel() {
 
     private val untick = MutableStateFlow<UntickState?>(null)
+    private val edit = MutableStateFlow<CountEdit?>(null)
 
     val state: StateFlow<DayUiState> =
-        combine(days.day(date), days.today, untick) { day, today, untick ->
+        combine(days.day(date), days.today, untick, edit) { saved, today, untick, edit ->
+            val day = edit?.let { saved.withCounts(it.counts) } ?: saved
             DayUiState(
                 date = date,
                 loading = false,
@@ -49,12 +58,32 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
                 total = day.total,
                 groups = day.groups,
                 untick = untick,
+                drafts = edit?.drafts,
+                hasChanges = edit?.hasChanges == true,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DayUiState(date))
 
-    /** The repository ignores text that isn't a count, so the box keeps its last good value. */
-    fun onCountTyped(goalId: Long, text: String) {
-        viewModelScope.launch { days.setCount(date, goalId, text) }
+    /** ✎: every count becomes a box, starting from what's saved. */
+    fun onEdit() {
+        val goals = state.value.groups.flatMap { it.goals }
+        edit.value = CountEdit.start(goals.associate { it.goalId to it.count })
+    }
+
+    fun onDraftTyped(goalId: Long, text: String) {
+        edit.update { it?.typed(goalId, text) }
+    }
+
+    /** 保存: writes the boxes that changed, all at once, then leaves edit mode. */
+    fun onSave() {
+        val open = edit.value ?: return
+        viewModelScope.launch {
+            if (!open.hasChanges || days.setCounts(date, open.changed)) edit.value = null
+        }
+    }
+
+    /** Leaves edit mode and drops whatever the boxes hold. */
+    fun onDiscard() {
+        edit.value = null
     }
 
     fun onTick(goalId: Long) {

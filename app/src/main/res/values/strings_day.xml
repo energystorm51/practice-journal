@@ -15,6 +15,13 @@
     <string name="day_count_for">%1$s 完成数</string>
     <string name="day_done_for">%1$s 完成</string>
 
+    <!-- Edit mode (spec §3.2): the ✎ button's read-out and the top bar's title. -->
+    <string name="day_edit">编辑完成数</string>
+    <string name="day_discard_title">放弃修改？</string>
+    <string name="day_discard_message">改动的完成数还没有保存。</string>
+    <string name="day_discard_confirm">放弃</string>
+    <string name="day_discard_keep">继续编辑</string>
+
     <string name="day_untick_title">实际完成多少？</string>
     <!-- Goal name, target, unit. -->
     <string name="day_untick_message">「%1$s」目标 %2$d %3$s，请输入实际完成的数量。</string>

@@ -87,10 +87,12 @@ Agreed with the user on 2026-12-12. Not part of any stage yet; don't build these
 
 ### 3.2 Recording progress
 
-- Each goal on a day has both a **number box** and a **checkbox**, kept in step:
-  - Typing a count that reaches the target ticks the checkbox.
+- Each goal on a day shows its **count** ("7 / 21 遍") and a **checkbox**, kept in step:
   - Ticking the checkbox sets the count to the target.
   - Unticking asks for the real count, which must be below the target.
+- **Changing counts is an edit mode**, so a stray tap can't change a number. ✎ at the top right of the day turns every count into a number box, and the top bar shows 取消 and 保存.
+  - While editing, each checkbox follows its box (a count that reaches the target shows ticked) and the ring shows the new values, but nothing is saved until 保存. The checkboxes and ‹ › can't be used.
+  - 取消, Back or another tab leaves edit mode. If anything has changed, it first asks 放弃修改？, with 放弃 (drop the changes and go) or 继续编辑 (stay).
   - The number box takes whole numbers from 0 to 99,999. Clearing it means 0, and anything else is ignored, so the box keeps its last good value. Tapping the box selects its number, so typing replaces it. Tapping anywhere else on the screen, or the keyboard's Done key, lets go of the box: the cursor goes and the keyboard closes.
 - Only the count is stored. The tick is always `count ≥ target`.
 - **Any past day can be edited**: counts, ticks, reasons and notes.
@@ -211,10 +213,10 @@ Recorded here so it isn't lost. It gets its own spec, written after v1 has been 
 
 ### 4.2 Day screen
 
-- **Opens inside the 日历 tab**, so the tab bar stays and 日历 stays selected. ‹ › moves one day at a time, never past today. "‹ 日历" at the top, tapping the 日历 tab again, or Back returns to the month.
+- **Opens inside the 日历 tab**, so the tab bar stays and 日历 stays selected. ‹ › moves one day at a time, never past today. "‹ 日历" at the top left, tapping the 日历 tab again, or Back returns to the month. ✎ at the top right opens edit mode (§3.2).
 - **Title:** ‹ 12月6日（星期日） ›, with the lunar date underneath.
 - **Progress ring:** shows "met / total" and turns into 🪷 when complete.
-- **Goals:** compact rows grouped by type. Each row has the name, a number box, "/ target unit" and a checkbox.
+- **Goals:** compact rows grouped by type. Each row has the name, the count "/ target unit" and a checkbox. In edit mode the count is a number box.
 - **Missed days only:** a summary line showing 未圆满, the reasons and the note, with ✎ to edit through the reason chips and note field.
 
 ### 4.3 周报 (Weekly report)
@@ -403,7 +405,7 @@ core/src/main/kotlin/dev/practicejournal/core/
 | Repository | Reads | Writes |
 |---|---|---|
 | `GoalsRepository` | active goals, grouped by type in the order added | add, edit name, change target (from today), delete (§3.1) |
-| `DaysRepository` | `day(date)`: due goals with target, count and done, plus status, reasons and note. `month(yearMonth)`: each day's status, lunar date and special-date code, plus the month's lotus count and the next 初一. The streak. Missed days with no reason (catch-up). | set a count, tick, save a day's reasons and note |
+| `DaysRepository` | `day(date)`: due goals with target, count and done, plus status, reasons and note. `month(yearMonth)`: each day's status, lunar date and special-date code, plus the month's lotus count and the next 初一. The streak. Missed days with no reason (catch-up). | set a count, save several counts at once (edit mode), tick, save a day's reasons and note |
 | `WeeksRepository` | the list of weeks, and one week's summary | none |
 | `ReasonsRepository` | visible reasons, all reasons | add, rename, hide, seed the defaults on first run (labels passed in from `app`'s strings) |
 | `SettingsRepository` | settings | update a setting; export and import (Stage 6) |
