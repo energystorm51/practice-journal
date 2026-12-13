@@ -23,6 +23,8 @@ Planned versions (spec §10):
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13
+
 ### Added
 
 - Add, edit and delete your daily goals in 功课. A new goal or a new target counts from today, and deleting a goal keeps its past records.
