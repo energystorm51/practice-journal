@@ -33,7 +33,7 @@ core/…/core/
     rules/                   pure Kotlin business rules (internal)
     data/                    Room entities and DAOs, DataStore (internal)
   backup/       export/import, Stage 6 (internal)
-  database/     the one Room database and its migrations (internal)
+  database/     the one Room database and its migrations (internal), opened by app through PracticeDatabase
   Today.kt      today: Flow<LocalDate>, built on java.time.Clock
 app/…/
   calendar/ day/ weekly/ goals/ settings/ catchup/ wisdom/   one folder per screen: Screen, ViewModel, its own components

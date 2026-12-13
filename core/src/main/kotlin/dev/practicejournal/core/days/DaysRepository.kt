@@ -1,6 +1,7 @@
 package dev.practicejournal.core.days
 
 import dev.practicejournal.core.database.AppDatabase
+import dev.practicejournal.core.database.PracticeDatabase
 import dev.practicejournal.core.days.data.GoalCountEntity
 import dev.practicejournal.core.days.model.DayView
 import dev.practicejournal.core.days.model.MonthView
@@ -27,6 +28,8 @@ class DaysRepository internal constructor(
     private val db: AppDatabase,
     private val today: Flow<LocalDate>,
 ) {
+    constructor(database: PracticeDatabase, today: Flow<LocalDate>) : this(database.room, today)
+
     private val countDao = db.countDao()
 
     /** Every goal with its target history, deleted goals included, because past days show them. */

@@ -387,7 +387,8 @@ core/src/main/kotlin/dev/practicejournal/core/
     model/         LunarDate, SpecialDate
     data/          lunar dates (android.icu), the special-dates list
   backup/          export and import (Stage 6), used by SettingsRepository
-  database/        the one Room database and its migrations, shared by every feature
+  database/        the one Room database and its migrations, shared by every feature;
+                   PracticeDatabase is its only public class, which AppContainer opens
   Today.kt         today: Flow<LocalDate>, emits again at 00:00, built on java.time.Clock
 ```
 

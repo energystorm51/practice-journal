@@ -2,6 +2,7 @@ package dev.practicejournal.core.goals
 
 import androidx.room.withTransaction
 import dev.practicejournal.core.database.AppDatabase
+import dev.practicejournal.core.database.PracticeDatabase
 import dev.practicejournal.core.goals.data.GoalTargetEntity
 import dev.practicejournal.core.goals.model.Goal
 import dev.practicejournal.core.goals.model.GoalProblem
@@ -21,6 +22,8 @@ class GoalsRepository internal constructor(
     private val db: AppDatabase,
     private val today: Flow<LocalDate>,
 ) {
+    constructor(database: PracticeDatabase, today: Flow<LocalDate>) : this(database.room, today)
+
     private val goalDao = db.goalDao()
 
     /** Goals not deleted, by type and then in the order added, each with today's target. */
