@@ -191,7 +191,7 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 **Bottom tabs:** 日历 / 周报 / 功课 / 设置 (calendar, weekly report, goals, settings).
 
 **Visual style:**
-- Theme **暖金 · 金莲 (warm gold, golden lotus)**: a light cream background, white cards, clear marigold gold accents, and a drawn lotus with pink petals on a green leaf. The full design system is in §4.7.
+- Theme **暖金 · 金莲 (warm gold, golden lotus)**: a light cream background, white cards, clear marigold gold accents, and a drawn lotus with two-tone pink petals on a green leaf. The full design system is in §4.7.
 - **The lotus is always drawn** (`LotusIcon`), never the 🪷 emoji, which HyperOS draws in its own style and doesn't follow dark mode. 🪷 in this spec means that drawing.
 - A **dark version follows the phone's setting** by default. 外观 in 设置 can pin the app to light or dark instead. It's applied through Android's per-app dark mode (`UiModeManager.setApplicationNightMode`), so the window background and splash screen switch with the screens.
 - Full dates are always written with the weekday, for example **12月4日（星期五）**.
@@ -277,7 +277,7 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | stone | 500 `#857A66` · 700 `#6B5D45` |
 | umber | 800 `#44382A` · 900 `#2A2113` · 950 `#1C1710` |
 | gold | 100 `#FCEFC9` · 300 `#F5CD72` · 400 `#F2BE4A` · 500 `#E0A526` · 800 `#8A5A00` · 900 `#4A3A18` |
-| lotus | 300 `#F59AB0` · 500 `#E36D8A` |
+| lotus | 100 `#FBC4D1` · 200 `#F8AEC0` · 300 `#F59AB0` · 400 `#EC7F99` · 500 `#E36D8A` |
 | leaf | 300 `#7CC48A` · 600 `#4E9A5B` |
 | red | 100 `#FDE8E1` · 300 `#F08C76` · 700 `#B8361F` · 900 `#45261F` |
 
@@ -294,7 +294,9 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | `onAccent` | Text and ticks on an accent fill | umber/900 | umber/950 |
 | `accentText` | Gold-coloured text (streak number, 开示) | gold/800 | gold/300 |
 | `accentContainer` | Selected chip, active tab, ring track | gold/100 | gold/900 |
-| `lotusPetal` | Lotus petals (day complete) | lotus/500 | lotus/300 |
+| `lotusPetal` | Lotus back petals (day complete) | lotus/500 | lotus/300 |
+| `lotusPetalMid` | Lotus middle petals | lotus/400 | lotus/200 |
+| `lotusPetalFront` | Lotus centre petal | lotus/300 | lotus/100 |
 | `lotusLeaf` | Lotus leaf (day complete) | leaf/600 | leaf/300 |
 | `statusRecorded` | Grey dot (reason recorded), empty checkbox | stone/500 | stone/500 |
 | `statusMissing` | Red dot (no reason yet) | red/700 | red/300 |
@@ -303,6 +305,7 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | `warning` | Warning text, such as the notifications-off banner in 设置 | red/700 | red/300 |
 | `warningContainer` | Warning banner background | red/100 | red/900 |
 
+- **The lotus** (agreed 2026-12-14) is five identical rounded petals fanned from the leaf, none taller than the rest, in three pinks: the back pair deepest, the centre lightest. The back petals meet 3:1 on `surface`; the lighter ones sit in front of them, so they don't need to.
 - `statusMissing`, `specialDate` and `warning` share a value today but are separate tokens, so each can change alone.
 - **Gold is never used for text.** `accent` on `background` is under 3:1, so gold-coloured text uses `accentText`. Text on an `accent` fill uses `onAccent`, not white.
 - **Contrast:** body text reaches at least 4.5:1, and marks and control borders at least 3:1, in both light and dark. **One accepted exception:** in light mode, `accent` (gold/500) is about 2.2:1 on `surface` and `background`. It is kept for the 暖金 look, because every gold mark comes with something that carries its meaning: the progress ring with its "met / total" figure, today's outline with the x/y figure in the cell, and a ticked checkbox with its `onAccent` tick (7:1). Gold must never be the only sign of a state.

@@ -14,6 +14,10 @@ Stages aren't tied to version numbers, except that finishing Stage 3 (v1: remind
 
 ## [Unreleased]
 
+### Changed
+
+- The lotus is redrawn: five even, rounded petals in two-tone pink, without the tall centre petal.
+
 ### Added
 
 - Goals in 功课 can be put in any order within their type: drag a goal by the ≡ handle on its right. Each day lists them in the same order.
