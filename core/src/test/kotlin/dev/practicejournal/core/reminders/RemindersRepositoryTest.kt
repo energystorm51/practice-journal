@@ -129,4 +129,11 @@ class RemindersRepositoryTest {
         assertFalse(plan.remindersOn)
         assertEquals(monday, plan.date)
     }
+
+    @Test fun `the day's times for 设置's preview line`() {
+        assertEquals(
+            listOf(LocalTime.of(8, 0), LocalTime.of(13, 0), LocalTime.of(18, 0), LocalTime.of(23, 0)),
+            reminders.timesOfDay(LocalTime.of(8, 0), 5),
+        )
+    }
 }

@@ -7,4 +7,22 @@
     <string name="settings_theme_system">跟随系统</string>
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_dark">深色</string>
+    <!-- 提醒: the daily reminder (spec §3.6). -->
+    <string name="settings_reminders">提醒</string>
+    <string name="settings_reminders_on">每日提醒</string>
+    <string name="settings_first_reminder">第一次提醒</string>
+    <string name="settings_interval">间隔</string>
+    <plurals name="settings_interval_hours">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <!-- Screen-reader names for the − and + beside the interval. -->
+    <string name="settings_interval_down">减少间隔</string>
+    <string name="settings_interval_up">增加间隔</string>
+    <string name="settings_minus">−</string>
+    <string name="settings_plus">+</string>
+    <!-- The day's reminder times under the interval: 今天：08:00 · 12:00 · 16:00 · 20:00. -->
+    <string name="settings_todays_times">今天：%1$s</string>
+    <string name="settings_times_separator">" · "</string>
+    <!-- A time of day, 24-hour: 08:00. Hour, minute. -->
+    <string name="settings_time">%1$02d:%2$02d</string>
 </resources>

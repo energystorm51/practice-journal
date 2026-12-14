@@ -237,7 +237,11 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 
 ### 4.5 设置 (Settings)
 
-- First reminder time (08:00) and interval in hours (4 h). Reminders repeat at that interval until before midnight.
+- 提醒 (reminders):
+  - 每日提醒, an on/off switch (on). Agreed 2026-12-14: without it, the only way to stop reminders would be blocking notifications in Android, which would leave the notifications-off banner showing for good.
+  - 第一次提醒, the first reminder time (08:00): any minute of the day, from a clock-face time picker.
+  - 间隔, the interval: whole hours from 1 to 12 (4 h), with − and + buttons. A line underneath lists the day's times, for example 今天：08:00 · 12:00 · 16:00 · 20:00. Reminders repeat at that interval until before midnight.
+  - The time and interval are greyed out while 每日提醒 is off.
 - 外观 (appearance): 跟随系统 / 浅色 / 深色, starting on 跟随系统
 - Weekly report time (Sunday, 22:00), from Stage 6
 - 原因管理 (manage reasons): add, rename, remove (hide), from Stage 5

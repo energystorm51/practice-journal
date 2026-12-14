@@ -6,10 +6,12 @@ import dev.practicejournal.core.days.model.DayView
 import dev.practicejournal.core.reminders.model.Progress
 import dev.practicejournal.core.reminders.model.ReminderPlan
 import dev.practicejournal.core.reminders.rules.nextReminder
+import dev.practicejournal.core.reminders.rules.reminderTimes
 import dev.practicejournal.core.settings.SettingsRepository
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +54,9 @@ class RemindersRepository(
         val day = days.day(LocalDate.now(clock)).first()
         return if (day.isOpen()) Progress(day.met, day.total) else null
     }
+
+    /** The times a day's reminders ring with these settings, for 设置's preview line. */
+    fun timesOfDay(first: LocalTime, intervalHours: Int): List<LocalTime> = reminderTimes(first, intervalHours)
 
     private fun DayView.isOpen() = status == DayStatus.IN_PROGRESS
 }

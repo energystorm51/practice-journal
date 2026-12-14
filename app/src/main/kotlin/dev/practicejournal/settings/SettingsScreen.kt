@@ -25,10 +25,17 @@ import dev.practicejournal.R
 import dev.practicejournal.core.settings.model.ThemeChoice
 import dev.practicejournal.theme.AppTheme
 import dev.practicejournal.theme.segmentedButtonColors
+import java.time.LocalTime
 
 /** What 设置 can ask for. Defaults do nothing, so a test passes only the ones it checks. */
 data class SettingsActions(
     val onTheme: (ThemeChoice) -> Unit = {},
+    val onRemindersOn: (Boolean) -> Unit = {},
+    val onPickTime: () -> Unit = {},
+    val onTimePicked: (LocalTime) -> Unit = {},
+    val onTimeDismiss: () -> Unit = {},
+    val onIntervalDown: () -> Unit = {},
+    val onIntervalUp: () -> Unit = {},
 )
 
 /** 设置 (spec §4.5). */
@@ -59,6 +66,7 @@ internal fun SettingsContent(state: SettingsUiState, actions: SettingsActions, m
             modifier = Modifier.padding(top = spacing.l),
         )
         if (state.loading) return@Column
+        ReminderSection(state, actions)
         SettingsSection(R.string.settings_appearance) {
             ThemeChoices(state.theme, actions.onTheme, Modifier.padding(spacing.m))
         }
