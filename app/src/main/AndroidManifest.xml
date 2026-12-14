@@ -6,6 +6,7 @@
     <!-- Reminders (spec §3.6). A sideloaded app is granted USE_EXACT_ALARM at install, with no prompt. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- allowBackup stays on as a free safety net until export exists (spec §2). -->
     <application
@@ -28,6 +29,19 @@
         <receiver
             android:name=".notify.ReminderReceiver"
             android:exported="false" />
+
+        <!-- Sets the alarm again after a restart, an update or a time change. Not exported:
+             the system still delivers these broadcasts to it, other apps can't. -->
+        <receiver
+            android:name=".notify.SystemEventsReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
