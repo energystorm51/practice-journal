@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
+    <!-- The reminder notification (spec §3.6): a title and one line. -->
+    <string name="notify_reminder_title">今日功课还未完成</string>
+    <!-- Goals met out of goals due today. -->
+    <string name="notify_reminder_text">已完成 %1$d/%2$d</string>
+    <!-- The notification channel, as Android's notification settings list it. -->
+    <string name="notify_channel_reminders">每日提醒</string>
+    <string name="notify_channel_reminders_description">今日功课未完成时，按设置的时间提醒</string>
+</resources>

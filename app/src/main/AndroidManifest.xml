@@ -3,6 +3,10 @@
 
     <!-- No INTERNET permission: the app never uses the network (spec §2). -->
 
+    <!-- Reminders (spec §3.6). A sideloaded app is granted USE_EXACT_ALARM at install, with no prompt. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- allowBackup stays on as a free safety net until export exists (spec §2). -->
     <application
         android:name=".PracticeJournalApp"
@@ -12,12 +16,18 @@
         android:theme="@style/Theme.PracticeJournal">
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The reminder alarm. Not exported: only the app's own alarm can reach it. -->
+        <receiver
+            android:name=".notify.ReminderReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

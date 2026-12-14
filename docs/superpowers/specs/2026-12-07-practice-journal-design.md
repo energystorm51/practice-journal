@@ -131,7 +131,10 @@ All times below are adjustable in 设置.
 | Catch-up | The first reminder the next morning, if any missed day still has no reason | Adds 有 N 天未记录原因. Opens the catch-up sheet. |
 | Weekly report | Sunday 22:00. The day is always Sunday; only the time is adjustable. | 本周 x/7 天圆满. Opens the current week's detail page. |
 
-- Completing the day cancels its remaining reminders.
+- Completing the day cancels its remaining reminders. Unticking so the day is open again brings back the ones still to come.
+- A day with no goals due sends no reminders.
+- Only one reminder is ever shown: the next replaces it. It disappears by itself when the day becomes a lotus, and at midnight. It uses the channel 每日提醒 at normal importance, so its sound can be changed in Android's notification settings.
+- **How it's built:** the app keeps exactly one exact alarm, for the next reminder. When it rings, the app shows the reminder if today is still in progress, then sets the next one. While the app runs, it also re-arms whenever today's completion, a reminder setting or the date changes.
 - Alarms are re-armed after the phone restarts, after an app update, after the time or timezone changes, whenever settings change, and after an import.
 - Reminders use **exact alarms** through the `USE_EXACT_ALARM` permission. Android grants it at install for a sideloaded app, so there's no permission prompt and no inexact fallback.
 - On first run the app asks for **notification permission**, and links to the HyperOS settings **自启动** (autostart) and **省电策略：无限制** (battery saver: no restrictions).

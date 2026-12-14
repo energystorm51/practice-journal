@@ -9,6 +9,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -28,11 +29,24 @@ import dev.practicejournal.goals.GoalsScreen
 import dev.practicejournal.settings.SettingsScreen
 import dev.practicejournal.theme.AppTheme
 import dev.practicejournal.weekly.WeeklyListScreen
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
-/** The app's frame: the bottom tabs and the screen above them. 日历 is home. */
+/**
+ * The app's frame: the bottom tabs and the screen above them. 日历 is home.
+ * Each value from [openToday] (a tapped reminder) goes to today's day screen.
+ */
 @Composable
-fun AppNavigation(navController: NavHostController = rememberNavController()) {
+fun AppNavigation(
+    openToday: Flow<Unit> = emptyFlow(),
+    navController: NavHostController = rememberNavController(),
+) {
     val leaveGuard = remember { LeaveGuard() }
+    LaunchedEffect(openToday) {
+        // Through the leave guard, so unsaved counts on another day ask 放弃修改？ first.
+        openToday.collect { leaveGuard.leave { goToToday(navController) } }
+    }
     Scaffold(
         containerColor = AppTheme.colors.background,
         bottomBar = { TabBar(navController, leaveGuard) },
@@ -84,6 +98,14 @@ private fun TabBar(navController: NavHostController, leaveGuard: LeaveGuard) {
                 )
             }
         }
+    }
+}
+
+/** 日历's month with today's day screen on top of it, whatever was showing before. */
+private fun goToToday(navController: NavHostController) {
+    navController.navigate(dayRoute(LocalDate.now())) {
+        popUpTo(CALENDAR_MONTH_ROUTE)
+        launchSingleTop = true
     }
 }
 
