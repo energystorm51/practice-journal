@@ -479,8 +479,11 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 | Setting | Default |
 |---|---|
-| `firstReminder` | 08:00 |
-| `reminderIntervalHours` | 4 |
+| `remindersOn` | on (每日提醒) |
+| `firstReminder` | 08:00, stored as minutes after midnight |
+| `reminderIntervalHours` | 4, whole hours from 1 to 12 |
+| `theme` | `system` (or `light`, `dark`); an unknown code reads as `system` |
+| `guideSeen` | false, until the first-run reminder guide has been shown |
 | `weeklyReportTime` | 22:00 (always Sunday) |
 | `seededDefaults` | flag |
 | `lastWisdomIndex` | optional, so the same quote isn't shown twice in a row |
