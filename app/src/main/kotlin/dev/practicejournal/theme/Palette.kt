@@ -57,6 +57,8 @@ internal val LightAppColors = AppColors(
     statusMissing = Red700,
     specialDate = Red700,
     specialDateContainer = Red100,
+    warning = Red700,
+    warningContainer = Red100,
     isDark = false,
 )
 
@@ -76,5 +78,7 @@ internal val DarkAppColors = AppColors(
     statusMissing = Red300,
     specialDate = Red300,
     specialDateContainer = Red900,
+    warning = Red300,
+    warningContainer = Red900,
     isDark = true,
 )

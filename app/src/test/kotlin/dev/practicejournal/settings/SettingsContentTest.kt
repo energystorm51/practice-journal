@@ -10,7 +10,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.practicejournal.core.settings.model.ThemeChoice
+import dev.practicejournal.notify.SystemPage
 import dev.practicejournal.theme.AppTheme
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
@@ -30,6 +32,7 @@ class SettingsContentTest {
     private var pickTime = false
     private var picked: LocalTime? = null
     private var intervalUp = false
+    private var opened: SystemPage? = null
 
     private fun show(state: SettingsUiState = SettingsUiState(loading = false)) = compose.setContent {
         AppTheme {
@@ -41,6 +44,7 @@ class SettingsContentTest {
                     onPickTime = { pickTime = true },
                     onTimePicked = { picked = it },
                     onIntervalUp = { intervalUp = true },
+                    onOpenPage = { opened = it },
                 ),
             )
         }
@@ -116,5 +120,27 @@ class SettingsContentTest {
         show(defaults.copy(intervalHours = 12))
         compose.onNodeWithContentDescription("增加间隔").assertIsNotEnabled()
         compose.onNodeWithContentDescription("减少间隔").assertIsEnabled()
+    }
+
+    @Test fun `the banner shows when notifications are blocked and opens their settings`() {
+        show(defaults.copy(notificationsBlocked = true))
+        compose.onNodeWithText("通知已关闭，收不到提醒").assertIsDisplayed()
+        compose.onNodeWithText("去开启").performClick()
+        assertEquals(SystemPage.NOTIFICATIONS, opened)
+    }
+
+    @Test fun `no banner while notifications are allowed`() {
+        show(defaults)
+        compose.onNodeWithText("通知已关闭，收不到提醒").assertDoesNotExist()
+    }
+
+    @Test fun `the HyperOS shortcuts open their pages`() {
+        show(defaults)
+        compose.onNodeWithText("自启动").performScrollTo().performClick()
+        assertEquals(SystemPage.AUTOSTART, opened)
+        compose.onNodeWithText("省电策略：无限制").performScrollTo().performClick()
+        assertEquals(SystemPage.BATTERY, opened)
+        compose.onNodeWithText("通知设置").performScrollTo().performClick()
+        assertEquals(SystemPage.NOTIFICATIONS, opened)
     }
 }

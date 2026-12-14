@@ -25,4 +25,12 @@
     <string name="settings_times_separator">" · "</string>
     <!-- A time of day, 24-hour: 08:00. Hour, minute. -->
     <string name="settings_time">%1$02d:%2$02d</string>
+    <!-- 让提醒准时到达: shortcuts to the system pages that let reminders through. -->
+    <string name="settings_background">让提醒准时到达</string>
+    <string name="settings_notifications">通知设置</string>
+    <string name="settings_autostart">自启动</string>
+    <string name="settings_battery">省电策略：无限制</string>
+    <!-- The banner when 每日提醒 is on but Android blocks the app's notifications. -->
+    <string name="settings_banner">通知已关闭，收不到提醒</string>
+    <string name="settings_banner_fix">去开启</string>
 </resources>

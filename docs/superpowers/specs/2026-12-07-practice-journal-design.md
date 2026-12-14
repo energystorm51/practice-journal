@@ -248,9 +248,9 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 - 外观 (appearance): 跟随系统 / 浅色 / 深色, starting on 跟随系统
 - Weekly report time (Sunday, 22:00), from Stage 6
 - 原因管理 (manage reasons): add, rename, remove (hide), from Stage 5
-- 语言 (language): a link to Android's own *App languages* page for this app. Only Mandarin in v1.
-- Shortcuts to the notification settings and the HyperOS 自启动 and 省电策略 pages
-- A banner when notifications are turned off, with a link to fix it
+- 语言 (language): left out until a second language exists (agreed 2026-12-14). With only Mandarin, Android's *App languages* page would offer a single choice. When a language is added, this becomes a link to that page.
+- 让提醒准时到达: shortcuts to the notification settings and the HyperOS 自启动 and 省电策略 pages. The HyperOS pages are opened by name; if one can't be opened, the app's standard Android info page opens instead.
+- A banner when 每日提醒 is on but Android is blocking the reminders (the app's notifications or its 每日提醒 channel), with 去开启 to fix it. It's checked again each time 设置 comes back into view.
 - 导出数据 and 导入数据 (Stage 3)
 
 ### 4.6 Missed-days catch-up sheet
@@ -300,8 +300,10 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | `statusMissing` | Red dot (no reason yet) | red/700 | red/300 |
 | `specialDate` | 初一, 十五 and special-date text | red/700 | red/300 |
 | `specialDateContainer` | 初一, 十五 and special-date cell background | red/100 | red/900 |
+| `warning` | Warning text, such as the notifications-off banner in 设置 | red/700 | red/300 |
+| `warningContainer` | Warning banner background | red/100 | red/900 |
 
-- `statusMissing` and `specialDate` share a value today but are separate tokens, so either can change alone.
+- `statusMissing`, `specialDate` and `warning` share a value today but are separate tokens, so each can change alone.
 - **Gold is never used for text.** `accent` on `background` is under 3:1, so gold-coloured text uses `accentText`. Text on an `accent` fill uses `onAccent`, not white.
 - **Contrast:** body text reaches at least 4.5:1, and marks and control borders at least 3:1, in both light and dark. **One accepted exception:** in light mode, `accent` (gold/500) is about 2.2:1 on `surface` and `background`. It is kept for the 暖金 look, because every gold mark comes with something that carries its meaning: the progress ring with its "met / total" figure, today's outline with the x/y figure in the cell, and a ticked checkbox with its `onAccent` tick (7:1). Gold must never be the only sign of a state.
 - **Material 3 mapping:** `background`, `surface`, `textPrimary` → `onBackground` and `onSurface`, `accent` → `primary`, `onAccent` → `onPrimary`, `accentContainer` → `primaryContainer`, `border` → `outline`, and `specialDate` → `error`. Built-in buttons, checkboxes and sheets then follow the theme without extra styling. The other tokens are reached through `AppTheme.colors`.
@@ -463,7 +465,7 @@ app/src/main/res/
 - **Placeholders** are positional (`%1$d`).
 - **Plurals** use `<plurals>`.
 - **`values/` is Mandarin** and is the fallback. Other languages are added as `values-<lang>/` copies.
-- **Language switching** uses Android's per-app language support: `locales_config.xml` lists the languages, and 设置 → 语言 links to the system's *App languages* page.
+- **Language switching**, once there's a second language, uses Android's per-app language support: `locales_config.xml` lists the languages, and 设置 → 语言 links to the system's *App languages* page (§4.5).
 - **Dates and lunar labels** are formatted from string patterns, for example `common_date_with_weekday` = `%1$d月%2$d日（%3$s）`, so they follow the language too.
 - **Seed reasons** are read from string resources on first run, passed to `ReasonsRepository`, and then stored as user data.
 - **Guard:** Android Lint `MissingTranslation` and `ExtraTranslation` are set to *error*. "No string literals in the UI" is a review rule.

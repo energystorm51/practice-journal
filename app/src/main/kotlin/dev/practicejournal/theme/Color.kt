@@ -29,6 +29,8 @@ data class AppColors(
     val statusMissing: Color,
     val specialDate: Color,
     val specialDateContainer: Color,
+    val warning: Color,
+    val warningContainer: Color,
     val isDark: Boolean,
 )
 

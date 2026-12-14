@@ -32,6 +32,7 @@ class ContrastTest {
                 Triple("textPrimary on accentContainer", textPrimary to accentContainer, text),
                 Triple("specialDate on surface", specialDate to surface, text),
                 Triple("specialDate on specialDateContainer", specialDate to specialDateContainer, text),
+                Triple("warning on warningContainer", warning to warningContainer, text),
                 Triple("lotusPetal on surface", lotusPetal to surface, mark),
                 Triple("lotusLeaf on surface", lotusLeaf to surface, mark),
                 Triple("statusRecorded on surface", statusRecorded to surface, mark),

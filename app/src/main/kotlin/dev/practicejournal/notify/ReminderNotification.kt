@@ -17,7 +17,7 @@ const val EXTRA_OPEN_TODAY = "dev.practicejournal.OPEN_TODAY"
 
 /** The one reminder notification: 今日功课还未完成 / 已完成 x/y (spec §3.6). */
 object ReminderNotification {
-    private const val CHANNEL_ID = "reminders"
+    internal const val CHANNEL_ID = "reminders"
     private const val NOTIFICATION_ID = 1
 
     fun show(context: Context, progress: Progress, now: ZonedDateTime) {

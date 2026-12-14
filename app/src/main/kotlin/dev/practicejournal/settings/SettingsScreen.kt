@@ -17,12 +17,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.practicejournal.R
 import dev.practicejournal.core.settings.model.ThemeChoice
+import dev.practicejournal.notify.SystemPage
+import dev.practicejournal.notify.openSystemPage
+import dev.practicejournal.notify.remindersAllowed
 import dev.practicejournal.theme.AppTheme
 import dev.practicejournal.theme.segmentedButtonColors
 import java.time.LocalTime
@@ -36,6 +43,7 @@ data class SettingsActions(
     val onTimeDismiss: () -> Unit = {},
     val onIntervalDown: () -> Unit = {},
     val onIntervalUp: () -> Unit = {},
+    val onOpenPage: (SystemPage) -> Unit = {},
 )
 
 /** 设置 (spec §4.5). */
@@ -45,7 +53,11 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    SettingsContent(state, viewModel.actions, modifier)
+    val context = LocalContext.current
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onNotificationsChecked(remindersAllowed(context)) }
+    // Opening a system page needs the screen's context, so it doesn't go through the ViewModel.
+    val actions = remember(viewModel) { viewModel.actions.copy(onOpenPage = { openSystemPage(context, it) }) }
+    SettingsContent(state, actions, modifier)
 }
 
 @Composable
@@ -66,10 +78,12 @@ internal fun SettingsContent(state: SettingsUiState, actions: SettingsActions, m
             modifier = Modifier.padding(top = spacing.l),
         )
         if (state.loading) return@Column
+        if (state.notificationsBlocked) NotificationsBanner { actions.onOpenPage(SystemPage.NOTIFICATIONS) }
         ReminderSection(state, actions)
         SettingsSection(R.string.settings_appearance) {
             ThemeChoices(state.theme, actions.onTheme, Modifier.padding(spacing.m))
         }
+        BackgroundSection(actions.onOpenPage)
     }
 }
 
