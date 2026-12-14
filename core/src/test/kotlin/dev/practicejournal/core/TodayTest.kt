@@ -7,6 +7,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -59,6 +60,58 @@ class TodayTest {
         runCurrent()
         clock.now = at("2026-12-11T00:00").toInstant()
         advanceTimeBy(30_000)
+        runCurrent()
+        job.cancel()
+
+        assertEquals(listOf(LocalDate.parse("2026-12-10"), LocalDate.parse("2026-12-11")), dates)
+    }
+
+    @Test
+    fun `a time change moves to the new date at once`() = runTest {
+        val clock = SettableClock(at("2026-12-10T09:00"))
+        val changes = MutableSharedFlow<Unit>()
+        val dates = mutableListOf<LocalDate>()
+        val job = launch { today(clock, changes).toList(dates) }
+
+        runCurrent()
+        clock.now = at("2026-12-12T09:00").toInstant()
+        changes.emit(Unit)
+        runCurrent()
+        job.cancel()
+
+        assertEquals(listOf(LocalDate.parse("2026-12-10"), LocalDate.parse("2026-12-12")), dates)
+    }
+
+    @Test
+    fun `a time change on the same date emits nothing new`() = runTest {
+        val clock = SettableClock(at("2026-12-10T09:00"))
+        val changes = MutableSharedFlow<Unit>()
+        val dates = mutableListOf<LocalDate>()
+        val job = launch { today(clock, changes).toList(dates) }
+
+        runCurrent()
+        clock.now = at("2026-12-10T15:00").toInstant()
+        changes.emit(Unit)
+        runCurrent()
+        job.cancel()
+
+        assertEquals(listOf(LocalDate.parse("2026-12-10")), dates)
+    }
+
+    @Test
+    fun `after a time change midnight is worked out again`() = runTest {
+        val clock = SettableClock(at("2026-12-10T09:00"))
+        val changes = MutableSharedFlow<Unit>()
+        val dates = mutableListOf<LocalDate>()
+        val job = launch { today(clock, changes).toList(dates) }
+
+        runCurrent()
+        // The phone's time is set to 23:59 the same day: midnight is now a minute away, not 15 hours.
+        clock.now = at("2026-12-10T23:59").toInstant()
+        changes.emit(Unit)
+        runCurrent()
+        clock.now = at("2026-12-11T00:00").toInstant()
+        advanceTimeBy(60_000)
         runCurrent()
         job.cancel()
 
