@@ -21,6 +21,7 @@ Stages aren't tied to version numbers, except that finishing Stage 3 (v1: remind
 
 ### Added
 
+- Finishing today's last goal on the day screen plays a short gold sparkle as the ring turns into the lotus.
 - Goals in 功课 can be put in any order within their type: drag a goal by the ≡ handle on its right. Each day lists them in the same order.
 - 设置 can switch the app between light, dark and the phone's own setting (外观).
 - 设置 has the daily reminder: on or off, the first time, and how many hours apart, with the day's times listed underneath.

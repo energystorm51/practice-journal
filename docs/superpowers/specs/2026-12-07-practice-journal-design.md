@@ -212,6 +212,7 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 - **Opens inside the 日历 tab**, so the tab bar stays and 日历 stays selected. ‹ › moves one day at a time, never past today. "‹ 日历" at the top left, tapping the 日历 tab again, or Back returns to the month. ✎ at the top right opens edit mode (§3.2).
 - **Title:** ‹ 12月6日（星期日） ›, with the lunar date underneath.
 - **Progress ring:** shows "met / total" and turns into the gold lotus when complete (§4.7).
+- **Finishing today plays a gold sparkle** (agreed 2026-12-14), under a second: the full ring flashes, gold sparks burst out from it, and the gold lotus fades in where it was. It plays only when today goes from in progress to a lotus while the screen is open (the last tick, the last typed count, or 保存 in edit mode). Opening a finished day, or completing a past day, shows the lotus without it. No vibration. With Android's "remove animations" setting on, the lotus just appears.
 - **Goals:** compact rows grouped by type. Each row has the name, the count "/ target unit" and a checkbox. In edit mode the count is a number box.
 - **Missed days only:** a summary line showing 未圆满, the reasons and the note, with ✎ to edit through the reason chips and note field.
 
