@@ -9,7 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
@@ -24,15 +27,28 @@ import dev.practicejournal.theme.AppTheme
  * in its own style and doesn't follow dark mode (spec §4.7). Five identical rounded petals
  * fan out from the leaf, none taller than the rest; the back pair is the deepest pink and
  * the centre the lightest. Thin [AppTheme.colors.surface] outlines keep the petals apart.
+ *
+ * [LotusStyle.GOLD] is the day screen's reward: every petal shades from deep gold at the
+ * leaf to light gold at the tip.
  */
 @Composable
-fun LotusIcon(modifier: Modifier = Modifier, contentDescription: String? = null) {
+fun LotusIcon(
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+    style: LotusStyle = LotusStyle.PINK,
+) {
     val colors = AppTheme.colors
+    val gold = Brush.verticalGradient(
+        listOf(colors.goldLotusBase, colors.goldLotusTip),
+        startY = PetalBase.y,
+        endY = PETAL_TIP_Y,
+    )
+    fun fill(pink: Color): Brush = if (style == LotusStyle.GOLD) gold else SolidColor(pink)
     // Back pair, middle pair, centre: drawn in that order, so each sits in front of the last.
     val layers = listOf(
-        colors.lotusPetal to listOf(-BACK_ANGLE, BACK_ANGLE),
-        colors.lotusPetalMid to listOf(-MIDDLE_ANGLE, MIDDLE_ANGLE),
-        colors.lotusPetalFront to listOf(0f),
+        fill(colors.lotusPetal) to listOf(-BACK_ANGLE, BACK_ANGLE),
+        fill(colors.lotusPetalMid) to listOf(-MIDDLE_ANGLE, MIDDLE_ANGLE),
+        fill(colors.lotusPetalFront) to listOf(0f),
     )
     val outline = colors.surface
     val described = if (contentDescription == null) modifier else {
@@ -54,7 +70,11 @@ fun LotusIcon(modifier: Modifier = Modifier, contentDescription: String? = null)
     }
 }
 
+/** Pink in the calendar and the streak line; gold on the day screen (spec §4.7). */
+enum class LotusStyle { PINK, GOLD }
+
 private const val BOX = 100f
+private const val PETAL_TIP_Y = 29f
 private const val BACK_ANGLE = 64f
 private const val MIDDLE_ANGLE = 32f
 
@@ -79,6 +99,7 @@ private fun LotusIconPreview() {
                 Row(Modifier.background(AppTheme.colors.surface).padding(AppTheme.spacing.s)) {
                     LotusIcon(Modifier.size(64.dp))
                     LotusIcon(Modifier.padding(start = AppTheme.spacing.s).size(20.dp))
+                    LotusIcon(Modifier.padding(start = AppTheme.spacing.s).size(64.dp), style = LotusStyle.GOLD)
                 }
             }
         }

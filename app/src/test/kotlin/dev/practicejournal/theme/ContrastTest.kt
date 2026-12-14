@@ -35,6 +35,7 @@ class ContrastTest {
                 Triple("warning on warningContainer", warning to warningContainer, text),
                 Triple("lotusPetal on surface", lotusPetal to surface, mark),
                 Triple("lotusLeaf on surface", lotusLeaf to surface, mark),
+                Triple("goldLotusBase on surface", goldLotusBase to surface, mark),
                 Triple("statusRecorded on surface", statusRecorded to surface, mark),
                 Triple("statusMissing on surface", statusMissing to surface, mark),
             ) + if (goldMarks) {

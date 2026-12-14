@@ -17,6 +17,7 @@ Stages aren't tied to version numbers, except that finishing Stage 3 (v1: remind
 ### Changed
 
 - The lotus is redrawn: five even, rounded petals in two-tone pink, without the tall centre petal.
+- A finished day's lotus on the day screen is now gold.
 
 ### Added
 

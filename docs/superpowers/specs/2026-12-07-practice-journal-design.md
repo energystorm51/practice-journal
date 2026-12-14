@@ -211,7 +211,7 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 
 - **Opens inside the 日历 tab**, so the tab bar stays and 日历 stays selected. ‹ › moves one day at a time, never past today. "‹ 日历" at the top left, tapping the 日历 tab again, or Back returns to the month. ✎ at the top right opens edit mode (§3.2).
 - **Title:** ‹ 12月6日（星期日） ›, with the lunar date underneath.
-- **Progress ring:** shows "met / total" and turns into 🪷 when complete.
+- **Progress ring:** shows "met / total" and turns into the gold lotus when complete (§4.7).
 - **Goals:** compact rows grouped by type. Each row has the name, the count "/ target unit" and a checkbox. In edit mode the count is a number box.
 - **Missed days only:** a summary line showing 未圆满, the reasons and the note, with ✎ to edit through the reason chips and note field.
 
@@ -276,7 +276,7 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | sand | 200 `#F0E4C8` · 300 `#C2B69E` |
 | stone | 500 `#857A66` · 700 `#6B5D45` |
 | umber | 800 `#44382A` · 900 `#2A2113` · 950 `#1C1710` |
-| gold | 100 `#FCEFC9` · 300 `#F5CD72` · 400 `#F2BE4A` · 500 `#E0A526` · 800 `#8A5A00` · 900 `#4A3A18` |
+| gold | 100 `#FCEFC9` · 300 `#F5CD72` · 400 `#F2BE4A` · 500 `#E0A526` · 700 `#B57C0C` · 800 `#8A5A00` · 900 `#4A3A18` |
 | lotus | 100 `#FBC4D1` · 200 `#F8AEC0` · 300 `#F59AB0` · 400 `#EC7F99` · 500 `#E36D8A` |
 | leaf | 300 `#7CC48A` · 600 `#4E9A5B` |
 | red | 100 `#FDE8E1` · 300 `#F08C76` · 700 `#B8361F` · 900 `#45261F` |
@@ -297,6 +297,8 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | `lotusPetal` | Lotus back petals (day complete) | lotus/500 | lotus/300 |
 | `lotusPetalMid` | Lotus middle petals | lotus/400 | lotus/200 |
 | `lotusPetalFront` | Lotus centre petal | lotus/300 | lotus/100 |
+| `goldLotusBase` | The day screen's gold lotus, at the base of each petal | gold/700 | gold/500 |
+| `goldLotusTip` | The gold lotus, at each petal's tip | gold/400 | gold/300 |
 | `lotusLeaf` | Lotus leaf (day complete) | leaf/600 | leaf/300 |
 | `statusRecorded` | Grey dot (reason recorded), empty checkbox | stone/500 | stone/500 |
 | `statusMissing` | Red dot (no reason yet) | red/700 | red/300 |
@@ -305,7 +307,7 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | `warning` | Warning text, such as the notifications-off banner in 设置 | red/700 | red/300 |
 | `warningContainer` | Warning banner background | red/100 | red/900 |
 
-- **The lotus** (agreed 2026-12-14) is five identical rounded petals fanned from the leaf, none taller than the rest, in three pinks: the back pair deepest, the centre lightest. The back petals meet 3:1 on `surface`; the lighter ones sit in front of them, so they don't need to.
+- **The lotus** (agreed 2026-12-14) is five identical rounded petals fanned from the leaf, none taller than the rest, in three pinks: the back pair deepest, the centre lightest. The back petals meet 3:1 on `surface`; the lighter ones sit in front of them, so they don't need to. The calendar and the streak line use this pink lotus. **The day screen's lotus is gold** (`LotusStyle.GOLD`), as the reward for finishing: each petal shades from `goldLotusBase` at the leaf to `goldLotusTip`; the base meets 3:1. It stays gold whenever a complete day is opened.
 - `statusMissing`, `specialDate` and `warning` share a value today but are separate tokens, so each can change alone.
 - **Gold is never used for text.** `accent` on `background` is under 3:1, so gold-coloured text uses `accentText`. Text on an `accent` fill uses `onAccent`, not white.
 - **Contrast:** body text reaches at least 4.5:1, and marks and control borders at least 3:1, in both light and dark. **One accepted exception:** in light mode, `accent` (gold/500) is about 2.2:1 on `surface` and `background`. It is kept for the 暖金 look, because every gold mark comes with something that carries its meaning: the progress ring with its "met / total" figure, today's outline with the x/y figure in the cell, and a ticked checkbox with its `onAccent` tick (7:1). Gold must never be the only sign of a state.

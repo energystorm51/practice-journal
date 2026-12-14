@@ -15,14 +15,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.practicejournal.R
 import dev.practicejournal.components.LotusIcon
+import dev.practicejournal.components.LotusStyle
 import dev.practicejournal.theme.AppTheme
 
 private val RingSize = 132.dp
 private val RingWidth = 10.dp
 
 /**
- * The day's progress (spec §4.2): a gold ring with "met / total" that turns into the lotus
- * when every goal is met. The figure always goes with the ring, because light-mode gold is
+ * The day's progress (spec §4.2): a gold ring with "met / total" that turns into the gold
+ * lotus when every goal is met. The figure always goes with the ring, because light-mode gold is
  * below 3:1 and must never be the only sign of progress (spec §4.7).
  */
 @Composable
@@ -37,6 +38,7 @@ fun ProgressRing(met: Int, total: Int, modifier: Modifier = Modifier) {
             met == total -> LotusIcon(
                 Modifier.fillMaxSize().padding(AppTheme.spacing.s),
                 contentDescription = stringResource(R.string.day_complete),
+                style = LotusStyle.GOLD,
             )
             else -> {
                 val track = AppTheme.colors.accentContainer

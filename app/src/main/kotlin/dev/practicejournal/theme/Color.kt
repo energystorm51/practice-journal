@@ -26,6 +26,8 @@ data class AppColors(
     val lotusPetal: Color,
     val lotusPetalMid: Color,
     val lotusPetalFront: Color,
+    val goldLotusBase: Color,
+    val goldLotusTip: Color,
     val lotusLeaf: Color,
     val statusRecorded: Color,
     val statusMissing: Color,
