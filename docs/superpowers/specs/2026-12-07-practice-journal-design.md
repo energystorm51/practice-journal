@@ -380,7 +380,9 @@ core/src/main/kotlin/dev/practicejournal/core/
     model/         Settings
     data/          DataStore settings
   reminders/
-    rules/         reminder times for a day (read through a repository, chosen in Stage 2)
+    RemindersRepository.kt
+    model/         ReminderPlan, Progress
+    rules/         reminder times for a day, the next reminder
   lunar/
     model/         LunarDate, SpecialDate
     data/          lunar dates (android.icu), the special-dates list
@@ -403,6 +405,7 @@ core/src/main/kotlin/dev/practicejournal/core/
 | `WeeksRepository` | the list of weeks, and one week's summary | none |
 | `ReasonsRepository` | visible reasons, all reasons | add, rename, hide, seed the defaults on first run (labels passed in from `app`'s strings) |
 | `SettingsRepository` | settings | update a setting; export and import (Stage 3) |
+| `RemindersRepository` | the plan the next reminder depends on (settings, today, whether today is still open); the next reminder's moment; today's x/y while in progress | none |
 
 ### 5.4 App (`:app`)
 
