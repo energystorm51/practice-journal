@@ -33,4 +33,17 @@
     <!-- The banner when 每日提醒 is on but Android blocks the app's notifications. -->
     <string name="settings_banner">通知已关闭，收不到提醒</string>
     <string name="settings_banner_fix">去开启</string>
+    <!-- The first-run reminder guide, shown once (spec §3.6). -->
+    <string name="settings_guide_title">开启每日提醒</string>
+    <string name="settings_guide_intro">小米手机会清理后台应用。完成这三步，提醒才能准时到达。</string>
+    <string name="settings_guide_notifications">允许通知</string>
+    <string name="settings_guide_allowed">已开启</string>
+    <string name="settings_guide_allow">允许</string>
+    <string name="settings_guide_autostart">打开「自启动」</string>
+    <string name="settings_guide_battery">省电策略选「无限制」</string>
+    <string name="settings_guide_open">去设置</string>
+    <string name="settings_guide_done">完成</string>
+    <string name="settings_guide_later">以后可在「设置」中找到</string>
+    <!-- Replaces a step's number once it's done. -->
+    <string name="settings_guide_tick">✓</string>
 </resources>

@@ -21,6 +21,7 @@ Stages aren't tied to version numbers, except that finishing Stage 3 (v1: remind
 - 设置 has the daily reminder: on or off, the first time, and how many hours apart, with the day's times listed underneath.
 - A reminder comes at your set times until every goal for the day is done, and tapping it opens today.
 - 设置 warns when notifications are off, and links to 自启动 and 省电策略 so HyperOS doesn't stop reminders.
+- The first time it opens, the app walks you through allowing reminders.
 
 ## [0.1.2] - 2026-12-14
 

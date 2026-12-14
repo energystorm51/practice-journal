@@ -137,7 +137,7 @@ All times below are adjustable in 设置.
 - **How it's built:** the app keeps exactly one exact alarm, for the next reminder. When it rings, the app shows the reminder if today is still in progress, then sets the next one. While the app runs, it also re-arms whenever today's completion, a reminder setting or the date changes.
 - Alarms are re-armed after the phone restarts, after an app update, after the time or timezone changes, whenever settings change, and after an import.
 - Reminders use **exact alarms** through the `USE_EXACT_ALARM` permission. Android grants it at install for a sideloaded app, so there's no permission prompt and no inexact fallback.
-- On first run the app asks for **notification permission**, and links to the HyperOS settings **自启动** (autostart) and **省电策略：无限制** (battery saver: no restrictions).
+- On first run the app shows a **guide** (a sheet, shown once, including for a phone updating from an earlier version) with three steps: allow notifications (Android's own prompt, or its settings page if that prompt has been refused), turn on the HyperOS **自启动** (autostart), and set **省电策略：无限制** (battery saver: no restrictions). Only the first step can be checked, so only it shows a ✓. 完成 or swiping it away closes it for good; the same shortcuts stay in 设置.
 - The catch-up sheet also opens when you open the app and any past missed day has no reason.
 
 ### 3.7 Week

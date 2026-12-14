@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import dev.practicejournal.calendar.CalendarScreen
 import dev.practicejournal.day.DayScreen
 import dev.practicejournal.goals.GoalsScreen
+import dev.practicejournal.settings.ReminderGuide
 import dev.practicejournal.settings.SettingsScreen
 import dev.practicejournal.theme.AppTheme
 import dev.practicejournal.weekly.WeeklyListScreen
@@ -78,6 +79,7 @@ fun AppNavigation(
             composable(Tab.Settings.route) { SettingsScreen() }
         }
     }
+    ReminderGuide()
 }
 
 @Composable
