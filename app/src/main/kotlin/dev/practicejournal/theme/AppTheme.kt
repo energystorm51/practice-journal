@@ -7,8 +7,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 
 /**
- * The 暖金 · 金莲 theme (spec §4.7). Wrap every screen in it. Dark mode follows
- * the phone's setting.
+ * The 暖金 · 金莲 theme (spec §4.7). Wrap every screen in it. Dark mode follows the
+ * configuration, which 外观 in 设置 can pin to light or dark (see applyThemeChoice).
  */
 @Composable
 fun AppTheme(

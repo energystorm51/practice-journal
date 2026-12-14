@@ -190,7 +190,7 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 **Visual style:**
 - Theme **暖金 · 金莲 (warm gold, golden lotus)**: a light cream background, white cards, clear marigold gold accents, and a drawn lotus with pink petals on a green leaf. The full design system is in §4.7.
 - **The lotus is always drawn** (`LotusIcon`), never the 🪷 emoji, which HyperOS draws in its own style and doesn't follow dark mode. 🪷 in this spec means that drawing.
-- A **dark version follows the phone's setting**.
+- A **dark version follows the phone's setting** by default. 外观 in 设置 can pin the app to light or dark instead. It's applied through Android's per-app dark mode (`UiModeManager.setApplicationNightMode`), so the window background and splash screen switch with the screens.
 - Full dates are always written with the weekday, for example **12月4日（星期五）**.
 
 ### 4.1 日历 (Calendar), the home screen
@@ -238,6 +238,7 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 ### 4.5 设置 (Settings)
 
 - First reminder time (08:00) and interval in hours (4 h). Reminders repeat at that interval until before midnight.
+- 外观 (appearance): 跟随系统 / 浅色 / 深色, starting on 跟随系统
 - Weekly report time (Sunday, 22:00), from Stage 6
 - 原因管理 (manage reasons): add, rename, remove (hide), from Stage 5
 - 语言 (language): a link to Android's own *App languages* page for this app. Only Mandarin in v1.

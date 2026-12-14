@@ -2,4 +2,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
     <!-- The tab label and the screen's title. -->
     <string name="settings_title">设置</string>
+    <!-- 外观: the theme choice. -->
+    <string name="settings_appearance">外观</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
 </resources>

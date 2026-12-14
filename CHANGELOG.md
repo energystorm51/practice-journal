@@ -17,6 +17,7 @@ Stages aren't tied to version numbers, except that finishing Stage 3 (v1: remind
 ### Added
 
 - Goals in 功课 can be put in any order within their type: drag a goal by the ≡ handle on its right. Each day lists them in the same order.
+- 设置 can switch the app between light, dark and the phone's own setting (外观).
 
 ## [0.1.2] - 2026-12-14
 
