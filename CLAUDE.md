@@ -97,7 +97,7 @@ app/…/
 
 The app is built in stages (spec §10). Each stage ends with a signed APK that installs over the last one. Build only the current stage.
 
-0. Setup · 1. Daily loop · 2. Reminders · 3. Export and import (**1.0.0**, v1: the core) · 4. Long-term goals (discovery first: its own spec, written right after 1.0.0; don't build it before then) · 5. Reasons · 6. Weekly report · 7. Lunar and wisdom
+0. Setup · 1. Daily loop · 2. Reminders · 3. Export and import (0.3.0, completes v1: the core) · 4. Long-term goals (discovery first: its own spec, written right after v1; don't build it before then) · 5. Reasons · 6. Weekly report · 7. Lunar and wisdom
 
 Goal reordering goes out between Stages 1 and 2, and the theme choice is part of Stage 2's 设置. Stage 3 also adds the app icon and a security review.
 
@@ -107,7 +107,7 @@ Goal reordering goes out between Stages 1 and 2, and the theme choice is part of
   - **PATCH:** fixes and improvements to what's already there, such as layout, wording or how an existing screen behaves.
   - **MINOR:** something new to use, such as a new screen, setting or notification, or a finished stage. Existing data and exports keep working.
   - **MAJOR:** an old export can't be imported, a core rule changes how past days read, or a feature is removed. Ask the user before making a change that needs a major bump.
-  - Stages aren't tied to version numbers, except that finishing Stage 3 (v1) is **1.0.0**.
+  - Stages aren't tied to version numbers. Finishing a stage is a **minor** release, Stage 3 (v1) included (0.3.0). **Only a breaking change bumps the major version**, never a milestone.
 - **Every user-visible change** adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the same commit, under `Added`, `Changed`, `Fixed` or `Removed`. Write for the user, not about the code. Internal-only changes (refactors, tests, docs) don't need a line.
 - **To release:**
   1. Rename `[Unreleased]` to `[x.y.z] - YYYY-MM-DD` and start a new empty `[Unreleased]` above it.

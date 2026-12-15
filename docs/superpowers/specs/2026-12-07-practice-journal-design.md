@@ -1,6 +1,6 @@
 # 功课本 (practice-journal): design spec
 
-- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception, post-v1 backlog, feature folders); 2026-12-14 (v1 is the core: reminders and export; stages reordered)
+- **Date:** 2026-12-07, revised 2026-12-09 (simpler two-module architecture, release stages, import/export, long-term goals placeholder); 2026-12-10 (compile SDK 37.2); 2026-12-12 (light-mode gold contrast exception, post-v1 backlog, feature folders); 2026-12-14 (v1 is the core: reminders and export; stages reordered); 2026-12-15 (v1 is a minor release, 0.3.0, not 1.0.0)
 - **Status:** approved
 - **Platform:** Android only, one user, one phone (Redmi Note 15 Pro+ 5G, Android 16 / HyperOS)
 - **App name on the phone:** 功课本
@@ -36,7 +36,7 @@ v1 is built and installed in stages; see §10.
 
 These make the app nicer to use. The core doesn't depend on them.
 
-- **Stage 4:** long-term goals (§3.11). Starts with discovery: its own spec, written first after 1.0.0. That spec decides when it's built.
+- **Stage 4:** long-term goals (§3.11). Starts with discovery: its own spec, written first after v1. That spec decides when it's built.
 - **Stage 5:** reasons for missed days (§3.5), the red and grey dots, the catch-up sheet (§4.6) and the catch-up prompt on the morning reminder.
 - **Stage 6:** the weekly report (§4.3) and its Sunday notification.
 - **Stage 7:** the lunar calendar and special dates (§3.9), and words of wisdom (§3.8).
@@ -172,7 +172,7 @@ All times below are adjustable in 设置.
 
 ### 3.11 Long-term goals (Stage 4, discovery first after v1)
 
-Recorded here so it isn't lost. It gets its own spec, the first thing written after 1.0.0.
+Recorded here so it isn't lost. It gets its own spec, the first thing written after v1.
 
 - A **long-term goal** has a practice type, a name, a **total** (for example 49 张) and an optional **target date**.
 - **Pace:**
@@ -554,11 +554,11 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
   - `./gradlew assembleRelease` builds a signed arm64 APK.
 - **Signing:** a local keystore kept outside git, created in Stage 0. Its path and passwords come from `~/.gradle/gradle.properties`.
 - **Install:** copy the APK to the phone (USB, Google Drive or similar) and tap to install. Allow "install unknown apps" for the source app. Each new APK installs over the old one and keeps the data.
-- **Versions:** semantic versioning, with `versionCode` = MAJOR×10000 + MINOR×100 + PATCH. A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features; its number follows the biggest change in it (rules in `CHANGELOG.md`). Stages aren't tied to version numbers, except that finishing Stage 3 (v1) is 1.0.0. Every release is recorded in `CHANGELOG.md`.
+- **Versions:** semantic versioning, with `versionCode` = MAJOR×10000 + MINOR×100 + PATCH. A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features; its number follows the biggest change in it (rules in `CHANGELOG.md`). Stages aren't tied to version numbers; finishing one is a minor release. Agreed 2026-12-15: the major version goes up only for a breaking change, so v1 (Stage 3) is 0.3.0, not 1.0.0. Every release is recorded in `CHANGELOG.md`.
 
 ## 10. Release stages
 
-Each stage ends with a signed APK that installs over the previous one, and releases can also go out between stages (§9). The versions shown are the ones already released, plus 1.0.0 for v1, which Stage 3 completes. The order was agreed on 2026-12-14: the core (Stages 2–3) first, then the extras. A stage is finished when its "done when" holds on the Redmi.
+Each stage ends with a signed APK that installs over the previous one, and releases can also go out between stages (§9). The versions shown are the ones already released, plus 0.3.0 for v1, which Stage 3 completes. The order was agreed on 2026-12-14: the core (Stages 2–3) first, then the extras. A stage is finished when its "done when" holds on the Redmi.
 
 | Stage | Version | What it adds | Done when |
 |---|---|---|---|
@@ -566,7 +566,7 @@ Each stage ends with a signed APK that installs over the previous one, and relea
 | **1. Daily loop** | 0.1.0 | 功课 (add, edit, delete goals); the day screen (number box ↔ checkbox, the untick dialog, the progress ring turning into the drawn lotus); 日历 with 🪷, today's x/y and a plain dot for missed days, plus the streak and 本月圆满 N 天. All six tables (§6.1). | It can replace paper for daily use. |
 | *(between 1 and 2)* | 0.2.0 | Reordering goals within each type, by a drag handle in 功课 (§4.4). The day screen uses the same order. | Goals stay in the chosen order after a restart. |
 | **2. Reminders** | 0.2.0 | 设置 (first reminder time, interval, the theme choice, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
-| **3. Export and import** | 1.0.0 | §3.10; the app icon; the security review; a dark-mode check of every screen | An export from the phone imports back exactly, a broken file is refused, and the review's findings are fixed. v1 is complete. |
+| **3. Export and import** | 0.3.0 | §3.10; the app icon; the security review; a dark-mode check of every screen | An export from the phone imports back exactly, a broken file is refused, and the review's findings are fixed. v1 is complete. |
 | **4. Long-term goals** | — | §3.11. Discovery first: its own spec, which decides when it's built | Defined in that spec. |
 | **5. Reasons** | — | Reason chips and note on missed days; red and grey dots; the catch-up sheet (on open and from the morning reminder); 原因管理 | Missed days get their reasons recorded. |
 | **6. Weekly report** | — | 周报 list and detail; the Sunday notification and its time setting | The Sunday report arrives and matches the calendar. |
