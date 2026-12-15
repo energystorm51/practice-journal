@@ -22,8 +22,8 @@ android {
         targetSdk = 36
 
         // versionCode = MAJOR×10000 + MINOR×100 + PATCH. It must always go up.
-        versionCode = 102
-        versionName = "0.1.2"
+        versionCode = 200
+        versionName = "0.2.0"
 
         // The Redmi is arm64 (spec §5).
         ndk { abiFilters += "arm64-v8a" }

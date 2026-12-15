@@ -554,7 +554,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
   - `./gradlew assembleRelease` builds a signed arm64 APK.
 - **Signing:** a local keystore kept outside git, created in Stage 0. Its path and passwords come from `~/.gradle/gradle.properties`.
 - **Install:** copy the APK to the phone (USB, Google Drive or similar) and tap to install. Allow "install unknown apps" for the source app. Each new APK installs over the old one and keeps the data.
-- **Versions:** semantic versioning, with `versionCode` = MAJOR×10000 + MINOR×100 + PATCH. A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features; its number follows the biggest change in it (rules in `CHANGELOG.md`). Stages aren't tied to version numbers, except that finishing Stage 5 (v1) is 1.0.0. Every release is recorded in `CHANGELOG.md`.
+- **Versions:** semantic versioning, with `versionCode` = MAJOR×10000 + MINOR×100 + PATCH. A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features; its number follows the biggest change in it (rules in `CHANGELOG.md`). Stages aren't tied to version numbers, except that finishing Stage 3 (v1) is 1.0.0. Every release is recorded in `CHANGELOG.md`.
 
 ## 10. Release stages
 
@@ -564,8 +564,8 @@ Each stage ends with a signed APK that installs over the previous one, and relea
 |---|---|---|---|
 | **0. Setup** | 0.0.1 | Toolchain, Gradle project with `:app` and `:core`, the 暖金 theme, the release keystore, an empty app with the 4 tabs | A signed APK installs on the Redmi and opens. |
 | **1. Daily loop** | 0.1.0 | 功课 (add, edit, delete goals); the day screen (number box ↔ checkbox, the untick dialog, the progress ring turning into the drawn lotus); 日历 with 🪷, today's x/y and a plain dot for missed days, plus the streak and 本月圆满 N 天. All six tables (§6.1). | It can replace paper for daily use. |
-| *(between 1 and 2)* | — | Reordering goals within each type, by a drag handle in 功课 (§4.4). The day screen uses the same order. | Goals stay in the chosen order after a restart. |
-| **2. Reminders** | — | 设置 (first reminder time, interval, the theme choice, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
+| *(between 1 and 2)* | 0.2.0 | Reordering goals within each type, by a drag handle in 功课 (§4.4). The day screen uses the same order. | Goals stay in the chosen order after a restart. |
+| **2. Reminders** | 0.2.0 | 设置 (first reminder time, interval, the theme choice, notification and HyperOS shortcuts, the notifications-off banner); reminder notifications that stop once the day is complete; the first-run permission and HyperOS guide; re-arming after reboot, update, time change and settings change | Reminders arrive through a full day on the Redmi, including after a restart. |
 | **3. Export and import** | 1.0.0 | §3.10; the app icon; the security review; a dark-mode check of every screen | An export from the phone imports back exactly, a broken file is refused, and the review's findings are fixed. v1 is complete. |
 | **4. Long-term goals** | — | §3.11. Discovery first: its own spec, which decides when it's built | Defined in that spec. |
 | **5. Reasons** | — | Reason chips and note on missed days; red and grey dots; the catch-up sheet (on open and from the morning reminder); 原因管理 | Missed days get their reasons recorded. |

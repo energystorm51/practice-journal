@@ -16,11 +16,11 @@ The full design is in [`docs/superpowers/specs/2026-12-07-practice-journal-desig
 
 ## Status
 
-The app is built and installed in stages, each one a working APK (spec §10). Stages 0 and 1 are done: the daily loop is in use (0.1.2). Next:
+The app is built and installed in stages, each one a working APK (spec §10). Stages 0, 1 and 2 are done: the daily loop and reminders are in use (0.2.0). Next is Stage 3, export and import, which makes 1.0.0.
 
 0. Setup · 1. Daily loop · 2. Reminders · 3. Export and import (**1.0.0**, v1: the core) · 4. Long-term goals (discovery first) · 5. Reasons · 6. Weekly report · 7. Lunar and wisdom
 
-Goal reordering goes out between Stages 1 and 2.
+Goal reordering went out between Stages 1 and 2, in 0.2.0.
 
 Versions follow [semantic versioning](https://semver.org/). A release can bundle fixes, improvements and new features, and goes out whenever it's worth installing. Its number follows the biggest change in it; finishing Stage 3 (v1) is 1.0.0. What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 
