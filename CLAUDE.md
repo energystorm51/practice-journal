@@ -108,9 +108,10 @@ Goal reordering goes out between Stages 1 and 2, and the theme choice is part of
   - **MINOR:** something new to use, such as a new screen, setting or notification, or a finished stage. Existing data and exports keep working.
   - **MAJOR:** an old export can't be imported, a core rule changes how past days read, or a feature is removed. Ask the user before making a change that needs a major bump.
   - Stages aren't tied to version numbers. Finishing a stage is a **minor** release, Stage 3 (v1) included (0.3.0). **Only a breaking change bumps the major version**, never a milestone.
-- **Every user-visible change** adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the same commit, under `Added`, `Changed`, `Fixed` or `Removed`. Write for the user, not about the code. Internal-only changes (refactors, tests, docs) don't need a line.
+- **The changelog lists commits**, one bullet each: `- Commit message ([abc1234](https://github.com/energystorm51/practice-journal/commit/<full hash>))`, under `Added`, `Changed`, `Fixed` or `Removed`. Only commits that change what the user sees or uses are listed; tests, refactors, docs, build setup and release commits are left out. So write the subject of a user-visible commit for the user, since it becomes the changelog line.
+- **`## [Unreleased]` stays empty while working.** A commit can't link to its own hash, so the lines are written at release time from `git log <last tag>..HEAD`.
 - **To release:**
-  1. Rename `[Unreleased]` to `[x.y.z] - YYYY-MM-DD` and start a new empty `[Unreleased]` above it.
+  1. Under a new `## [x.y.z] - YYYY-MM-DD` below the empty `[Unreleased]`, list the user-visible commits since the last tag in the format above.
   2. Set `versionName` to `x.y.z` and `versionCode` to `MAJOR×10000 + MINOR×100 + PATCH` in `app/build.gradle.kts`. `versionCode` must always go up, or the APK won't install over the last one.
   3. Commit as `Release x.y.z`, then tag it `vx.y.z`.
 
