@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The app icon's background: cream/50 (spec §4.7). Fixed in dark mode too, so the icon
+        looks the same on every home screen; this file has no values-night twin.
+    -->
+    <color name="ic_launcher_background">#FFFBF0</color>
+</resources>

@@ -309,6 +309,7 @@ Colours have **two layers**. Screens and components use only **role tokens**, wh
 | `warningContainer` | Warning banner background | red/100 | red/900 |
 
 - **The lotus** (agreed 2026-12-14) is five identical rounded petals fanned from the leaf, none taller than the rest, in three pinks: the back pair deepest, the centre lightest. The back petals meet 3:1 on `surface`; the lighter ones sit in front of them, so they don't need to. The calendar and the streak line use this pink lotus. **The day screen's lotus is gold** (`LotusStyle.GOLD`), as the reward for finishing: each petal shades from `goldLotusBase` at the leaf to `goldLotusTip`; the base meets 3:1. It stays gold whenever a complete day is opened.
+- **The app icon** (agreed 2026-12-18) is the gold lotus on cream: `LotusIcon`'s gold style, petals shaded gold/700 → gold/400 with leaf/600, on a cream/50 background. It's an adaptive icon, with the lotus inside the 66 dp safe zone so it survives any mask. Launchers can't read `AppTheme`, so its colours are the light-mode values, fixed in dark mode too. Its **monochrome layer** (for themed icons) is the same lotus as one shape, with the gaps between the petals cut out, since cream outlines would vanish in a single colour.
 - `statusMissing`, `specialDate` and `warning` share a value today but are separate tokens, so each can change alone.
 - **Gold is never used for text.** `accent` on `background` is under 3:1, so gold-coloured text uses `accentText`. Text on an `accent` fill uses `onAccent`, not white.
 - **Contrast:** body text reaches at least 4.5:1, and marks and control borders at least 3:1, in both light and dark. **One accepted exception:** in light mode, `accent` (gold/500) is about 2.2:1 on `surface` and `background`. It is kept for the 暖金 look, because every gold mark comes with something that carries its meaning: the progress ring with its "met / total" figure, today's outline with the x/y figure in the cell, and a ticked checkbox with its `onAccent` tick (7:1). Gold must never be the only sign of a state.
@@ -445,6 +446,7 @@ app/src/main/res/
   values/          Mandarin (base language): strings_*.xml per feature, content_*.xml
   values-night/    dark window and splash background only (screen colours come from AppColors)
   drawable/        lotus and other icons
+  mipmap-anydpi/   ic_launcher.xml, the adaptive app icon (see §4.7)
   xml/             locales_config.xml
 ```
 
