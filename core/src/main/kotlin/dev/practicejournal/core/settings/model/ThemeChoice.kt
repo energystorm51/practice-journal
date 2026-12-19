@@ -1,6 +1,6 @@
 package dev.practicejournal.core.settings.model
 
-/** 外观. The codes are stored (and will be exported), so they never change; the labels live in app. */
+/** 外观. The codes are stored, so they never change; the labels live in app. */
 enum class ThemeChoice(internal val code: String) {
     SYSTEM("system"),
     LIGHT("light"),

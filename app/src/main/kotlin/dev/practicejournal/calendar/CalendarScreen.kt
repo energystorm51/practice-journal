@@ -41,7 +41,6 @@ private val MarkSize = 18.dp
 private val DotSize = 6.dp
 private val TodayOutline = 2.dp
 
-/** 日历, the home screen: the month, the streak and 本月圆满 N 天 (spec §4.1). */
 @Composable
 fun CalendarScreen(
     onOpenDay: (LocalDate) -> Unit,

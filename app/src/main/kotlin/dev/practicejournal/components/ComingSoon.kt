@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.practicejournal.theme.AppTheme
 
-/** A stand-in body for a tab whose screen arrives in a later stage. */
+/** A stand-in body for a tab whose screen isn't built yet. */
 @Composable
 fun ComingSoon(@StringRes title: Int, modifier: Modifier = Modifier) {
     Column(

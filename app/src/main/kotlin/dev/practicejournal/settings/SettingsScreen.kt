@@ -46,7 +46,6 @@ data class SettingsActions(
     val onOpenPage: (SystemPage) -> Unit = {},
 )
 
-/** 设置 (spec §4.5). */
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,

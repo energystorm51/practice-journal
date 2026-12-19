@@ -92,7 +92,6 @@ class GoalsViewModel(private val goals: GoalsRepository) : ViewModel() {
         editor.value = null
     }
 
-    /** Delete is offered in the edit sheet and always asks first (spec §4.4). */
     fun onDelete() {
         val id = editor.value?.goalId ?: return
         confirmDelete.value = state.value.groups.flatMap { it.goals }.firstOrNull { it.id == id }

@@ -24,12 +24,8 @@ import dev.practicejournal.theme.AppTheme
 
 /**
  * The drawn lotus that marks a complete day, in place of the 🪷 emoji, which HyperOS draws
- * in its own style and doesn't follow dark mode (spec §4.7). Five identical rounded petals
- * fan out from the leaf, none taller than the rest; the back pair is the deepest pink and
- * the centre the lightest. Thin [AppTheme.colors.surface] outlines keep the petals apart.
- *
- * [LotusStyle.GOLD] is the day screen's reward: every petal shades from deep gold at the
- * leaf to light gold at the tip.
+ * in its own style and doesn't follow dark mode (spec §4.7). Thin [AppTheme.colors.surface]
+ * outlines keep the petals apart.
  */
 @Composable
 fun LotusIcon(
@@ -70,7 +66,6 @@ fun LotusIcon(
     }
 }
 
-/** Pink in the calendar and the streak line; gold on the day screen (spec §4.7). */
 enum class LotusStyle { PINK, GOLD }
 
 private const val BOX = 100f

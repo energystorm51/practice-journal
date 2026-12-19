@@ -6,10 +6,7 @@ import androidx.room.Index
 import dev.practicejournal.core.reasons.data.ReasonEntity
 import java.time.LocalDate
 
-/**
- * A reason picked for a missed day, with its label as it was when picked (spec §3.5).
- * Created in Stage 1 so later stages need no migration; first used in Stage 5.
- */
+/** A reason picked for a missed day, with its label as it was when picked (spec §3.5). */
 @Entity(
     tableName = "day_reason",
     primaryKeys = ["date", "reasonId"],
