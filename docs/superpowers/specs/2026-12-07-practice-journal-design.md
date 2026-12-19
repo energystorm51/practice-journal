@@ -563,7 +563,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
   - `./gradlew assembleRelease` builds a signed arm64 APK.
 - **Signing:** a local keystore kept outside git, created in Stage 0. Its path and passwords come from `~/.gradle/gradle.properties`.
 - **Install:** copy the APK to the phone (USB, Google Drive or similar) and tap to install. Allow "install unknown apps" for the source app. Each new APK installs over the old one and keeps the data.
-- **Versions:** semantic versioning, with `versionCode` = MAJOR×10000 + MINOR×100 + PATCH. A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features; its number follows the biggest change in it (rules in `CHANGELOG.md`). Stages aren't tied to version numbers; finishing one is a minor release. Agreed 2026-12-15: the major version goes up only for a breaking change, so v1 (Stage 3) is 0.3.0, not 1.0.0. Every release is recorded in `CHANGELOG.md`.
+- **Versions:** semantic versioning, with `versionCode` = MAJOR×10000 + MINOR×100 + PATCH. A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features; its number follows the biggest change in it (rules in `CLAUDE.md`). Stages aren't tied to version numbers; finishing one is a minor release. Agreed 2026-12-15: the major version goes up only for a breaking change, so v1 (Stage 3) is 0.3.0, not 1.0.0. Every release is recorded in `CHANGELOG.md`.
 
 ## 10. Release stages
 

@@ -2,20 +2,6 @@
 
 All notable changes to 功课本 are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Versioning
-
-A release goes out whenever there is something worth having on the phone, and may mix fixes, improvements and new features. Its number follows the biggest change in it:
-
-- **MAJOR** goes up when something that worked stops working or changes meaning: an old export can't be imported, a core rule (lotus, streak, week) changes how past days read, or a feature is removed.
-- **MINOR** goes up when the release adds something new to use, such as a new screen, setting or notification, or finishes a stage (spec §10). Existing data and exports keep working.
-- **PATCH** goes up when the release only fixes or improves what's already there: bugs, wording, layout, or how an existing screen behaves.
-
-Each release lists the commits that changed what you see or use in the app, as `Commit message (hash link)`, under Added, Changed, Fixed or Removed. Tests, refactors, docs, build setup and release commits are left out. The list is written when the release is made, from `git log`, because a commit can't link to its own hash.
-
-Stages aren't tied to version numbers. Finishing one is a minor release, including Stage 3, which completes v1 (reminders, then export and import) as 0.3.0. The major version goes up only for a breaking change, never just to mark a milestone.
-
-## [Unreleased]
-
 ## [0.2.1] - 2026-12-19
 
 ### Added
