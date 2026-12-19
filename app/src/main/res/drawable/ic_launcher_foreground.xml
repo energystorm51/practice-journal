@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The launcher icon's lotus (spec §4.7, App icon): LotusIcon's gold style, drawn in its
+    The launcher icon's lotus (spec §4.7, App icon): LotusIcon's pink style, drawn in its
     100 × 100 box and placed inside the adaptive icon's 66 dp safe zone. Launcher icons can't
-    read AppTheme, so the colours are the light-mode values, fixed: leaf/600, petals shaded
-    gold/700 → gold/400, and cream/50 outlines to match the background.
+    read AppTheme, so the colours are the light-mode values, fixed: leaf/600, back petals
+    lotus/500, middle lotus/400, centre lotus/300, and cream/50 outlines to match the background.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
@@ -22,88 +21,38 @@
         <!-- Back pair, middle pair, centre: each sits in front of the last. -->
         <group android:pivotX="50" android:pivotY="77" android:rotation="-64">
             <path
+                android:fillColor="#E36D8A"
                 android:pathData="M50,77C39,67 37,47 43,34C46,28 54,28 57,34C63,47 61,67 50,77Z"
                 android:strokeColor="#FFFBF0"
-                android:strokeWidth="2.5">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="50"
-                        android:startY="77"
-                        android:endX="50"
-                        android:endY="29"
-                        android:startColor="#B57C0C"
-                        android:endColor="#F2BE4A" />
-                </aapt:attr>
-            </path>
+                android:strokeWidth="2.5" />
         </group>
         <group android:pivotX="50" android:pivotY="77" android:rotation="64">
             <path
+                android:fillColor="#E36D8A"
                 android:pathData="M50,77C39,67 37,47 43,34C46,28 54,28 57,34C63,47 61,67 50,77Z"
                 android:strokeColor="#FFFBF0"
-                android:strokeWidth="2.5">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="50"
-                        android:startY="77"
-                        android:endX="50"
-                        android:endY="29"
-                        android:startColor="#B57C0C"
-                        android:endColor="#F2BE4A" />
-                </aapt:attr>
-            </path>
+                android:strokeWidth="2.5" />
         </group>
         <group android:pivotX="50" android:pivotY="77" android:rotation="-32">
             <path
+                android:fillColor="#EC7F99"
                 android:pathData="M50,77C39,67 37,47 43,34C46,28 54,28 57,34C63,47 61,67 50,77Z"
                 android:strokeColor="#FFFBF0"
-                android:strokeWidth="2.5">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="50"
-                        android:startY="77"
-                        android:endX="50"
-                        android:endY="29"
-                        android:startColor="#B57C0C"
-                        android:endColor="#F2BE4A" />
-                </aapt:attr>
-            </path>
+                android:strokeWidth="2.5" />
         </group>
         <group android:pivotX="50" android:pivotY="77" android:rotation="32">
             <path
+                android:fillColor="#EC7F99"
                 android:pathData="M50,77C39,67 37,47 43,34C46,28 54,28 57,34C63,47 61,67 50,77Z"
                 android:strokeColor="#FFFBF0"
-                android:strokeWidth="2.5">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="50"
-                        android:startY="77"
-                        android:endX="50"
-                        android:endY="29"
-                        android:startColor="#B57C0C"
-                        android:endColor="#F2BE4A" />
-                </aapt:attr>
-            </path>
+                android:strokeWidth="2.5" />
         </group>
         <group android:pivotX="50" android:pivotY="77" android:rotation="0">
             <path
+                android:fillColor="#F59AB0"
                 android:pathData="M50,77C39,67 37,47 43,34C46,28 54,28 57,34C63,47 61,67 50,77Z"
                 android:strokeColor="#FFFBF0"
-                android:strokeWidth="2.5">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="50"
-                        android:startY="77"
-                        android:endX="50"
-                        android:endY="29"
-                        android:startColor="#B57C0C"
-                        android:endColor="#F2BE4A" />
-                </aapt:attr>
-            </path>
+                android:strokeWidth="2.5" />
         </group>
     </group>
 </vector>
