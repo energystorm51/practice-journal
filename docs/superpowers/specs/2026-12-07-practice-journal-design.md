@@ -87,6 +87,11 @@ These make the app nicer to use. The core doesn't depend on them.
   - While editing, each checkbox follows its box (a count that reaches the target shows ticked) and the ring shows the new values, but nothing is saved until 保存. The checkboxes and ‹ › can't be used.
   - 取消, Back or another tab leaves edit mode. If anything has changed, it first asks 放弃修改？, with 放弃 (drop the changes and go) or 继续编辑 (stay).
   - The number box takes whole numbers from 0 to 99,999. Clearing it means 0, and anything else is ignored, so the box keeps its last good value. Tapping the box selects its number, so typing replaces it. Tapping anywhere else on the screen, or the keyboard's Done key, lets go of the box: the cursor goes and the keyboard closes.
+- **Quick edit** (agreed 2026-12-19) changes one count without edit mode. **Double-tapping** a count turns just that row's count into a number box, with its number selected and the keyboard open; a single tap still does nothing. The row takes a faint `background` tint, and its checkbox gives way to **↶ and the old count** (↶ 7), in `textSecondary`.
+  - The keyboard's **完成 saves** and closes the box. **↶ or Back** puts the old count back and closes it, saving nothing. Back first closes the keyboard, as always.
+  - **Tapping anywhere else**, or another tab, keeps the box and, if the count has changed, raises a light banner at the bottom: 有未保存的修改, the change (大悲咒 7 → 30 遍), **放弃** and **保存**. Nothing else on the screen works until one is chosen; after a tab tap, the choice then goes to that tab. Typing in the box again puts the banner away. With no change, the box just closes.
+  - While the box is open, ‹ ›, ✎, 日历 and the other rows' checkboxes and counts can't be used, and the ring shows the typed value. The box follows the number-box rules below. It works on any day; finishing today plays the gold sparkle (§4.2).
+  - TalkBack uses double-tap to activate, so each count also offers 编辑完成数 as an accessibility action.
 - Only the count is stored. The tick is always `count ≥ target`.
 - **Any past day can be edited**: counts, ticks, reasons and notes.
 
@@ -212,8 +217,8 @@ Recorded here so it isn't lost. It gets its own spec, the first thing written af
 - **Opens inside the 日历 tab**, so the tab bar stays and 日历 stays selected. ‹ › moves one day at a time, never past today. "‹ 日历" at the top left, tapping the 日历 tab again, or Back returns to the month. ✎ at the top right opens edit mode (§3.2).
 - **Title:** ‹ 12月6日（星期日） ›, with the lunar date underneath.
 - **Progress ring:** shows "met / total" and turns into the gold lotus when complete (§4.7).
-- **Finishing today plays a gold sparkle** (agreed 2026-12-14), under a second: the full ring flashes, gold sparks burst out from it, and the gold lotus fades in where it was. It plays only when today goes from in progress to a lotus while the screen is open (the last tick, the last typed count, or 保存 in edit mode). Opening a finished day, or completing a past day, shows the lotus without it. No vibration. With Android's "remove animations" setting on, the lotus just appears.
-- **Goals:** compact rows grouped by type. Each row has the name, the count "/ target unit" and a checkbox. In edit mode the count is a number box.
+- **Finishing today plays a gold sparkle** (agreed 2026-12-14), under a second: the full ring flashes, gold sparks burst out from it, and the gold lotus fades in where it was. It plays only when today goes from in progress to a lotus while the screen is open (the last tick, the last typed count, 保存 in edit mode, or saving a quick edit). Opening a finished day, or completing a past day, shows the lotus without it. No vibration. With Android's "remove animations" setting on, the lotus just appears.
+- **Goals:** compact rows grouped by type. Each row has the name, the count "/ target unit" and a checkbox. In edit mode the count is a number box; double-tapping one count opens a box on that row only (quick edit, §3.2).
 - **Missed days only:** a summary line showing 未圆满, the reasons and the note, with ✎ to edit through the reason chips and note field.
 
 ### 4.3 周报 (Weekly report)

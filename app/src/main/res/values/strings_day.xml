@@ -24,6 +24,14 @@
     <string name="day_discard_confirm">放弃</string>
     <string name="day_discard_keep">继续编辑</string>
 
+    <!-- Quick edit (spec §3.2): one count opened by a double-tap. -->
+    <!-- Read out for the ↶ button, which shows only the old count. Old count. -->
+    <string name="day_quick_undo">撤销，改回 %1$d</string>
+    <!-- The banner after tapping elsewhere with a changed count. -->
+    <string name="day_unsaved_title">有未保存的修改</string>
+    <!-- Goal name, old count, new count, unit: 大悲咒 7 → 30 遍. -->
+    <string name="day_unsaved_change">%1$s %2$d → %3$d %4$s</string>
+
     <string name="day_untick_title">实际完成多少？</string>
     <!-- Goal name, target, unit. -->
     <string name="day_untick_message">「%1$s」目标 %2$d %3$s，请输入实际完成的数量。</string>

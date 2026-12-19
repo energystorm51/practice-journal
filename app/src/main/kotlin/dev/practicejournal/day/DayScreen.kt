@@ -14,7 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import dev.practicejournal.navigation.LeaveGuard
 import dev.practicejournal.theme.textButtonColors
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -77,47 +79,103 @@ fun DayScreen(
     }
     // 取消, Back and the tabs all leave edit mode the same way (spec §3.2).
     BackHandler(enabled = state.editing) { leaveEdit {} }
-    leaveGuard.Guard(active = state.editing, onLeave = leaveEdit)
 
-    Column(
-        modifier
-            .fillMaxSize()
-            .holdsFocus(focus)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = AppTheme.spacing.screenEdge),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.l),
-    ) {
-        if (state.editing) {
-            EditBar(
-                canSave = state.hasChanges,
-                onCancel = { leaveEdit {} },
-                onSave = { focus.release(); viewModel.onSave() },
-            )
+    // Quick edit (spec §3.2): Back puts the old count back; a tab asks first, like a tap off the box.
+    val quick = state.quick
+    var pendingQuickLeave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val leaveQuick: (then: () -> Unit) -> Unit = { then ->
+        focus.release()
+        if (state.quick?.hasChanges == true) {
+            pendingQuickLeave = then
+            viewModel.onQuickTappedElsewhere()
         } else {
-            ViewBar(
-                onBackToMonth = { focus.release(); onBackToMonth() },
-                onEdit = viewModel::onEdit,
-                canEdit = !state.loading && state.total > 0,
-            )
+            viewModel.onQuickUndo()
+            then()
         }
-        DateTitle(
-            date = state.date,
-            canGoPrevious = !state.editing,
-            canGoNext = state.canGoNext && !state.editing,
-            onPrevious = { focus.release(); onOpenDay(state.date.minusDays(1)) },
-            onNext = { focus.release(); onOpenDay(state.date.plusDays(1)) },
-        )
-        if (!state.loading) {
-            ProgressRing(met = state.met, total = state.total, celebration = state.celebration)
-            state.groups.forEach { group ->
-                GoalGroupCard(
-                    group = group,
-                    drafts = state.drafts,
-                    onDone = focus::release,
-                    onDraftTyped = viewModel::onDraftTyped,
-                    onTick = viewModel::onTick,
-                    onUntick = viewModel::onUntick,
+    }
+    BackHandler(enabled = quick != null) {
+        focus.release()
+        pendingQuickLeave = null
+        viewModel.onQuickUndo()
+    }
+    leaveGuard.Guard(active = state.editing || quick != null) { go ->
+        if (state.editing) leaveEdit(go) else leaveQuick(go)
+    }
+
+    Box(modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                // Does nothing unless a quick edit is open. A method reference stays equal, so the tap listener isn't restarted.
+                .holdsFocus(focus, onTap = viewModel::onQuickTappedElsewhere)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AppTheme.spacing.screenEdge),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.l),
+        ) {
+            if (state.editing) {
+                EditBar(
+                    canSave = state.hasChanges,
+                    onCancel = { leaveEdit {} },
+                    onSave = { focus.release(); viewModel.onSave() },
+                )
+            } else {
+                ViewBar(
+                    onBackToMonth = { focus.release(); onBackToMonth() },
+                    onEdit = viewModel::onEdit,
+                    canEdit = !state.loading && state.total > 0,
+                    enabled = quick == null,
+                )
+            }
+            DateTitle(
+                date = state.date,
+                canGoPrevious = !state.editing && quick == null,
+                canGoNext = state.canGoNext && !state.editing && quick == null,
+                onPrevious = { focus.release(); onOpenDay(state.date.minusDays(1)) },
+                onNext = { focus.release(); onOpenDay(state.date.plusDays(1)) },
+            )
+            if (!state.loading) {
+                ProgressRing(met = state.met, total = state.total, celebration = state.celebration)
+                state.groups.forEach { group ->
+                    GoalGroupCard(
+                        group = group,
+                        drafts = state.drafts,
+                        quick = quick,
+                        canQuickEdit = !state.editing && quick == null,
+                        onDone = focus::release,
+                        onDraftTyped = viewModel::onDraftTyped,
+                        onTick = viewModel::onTick,
+                        onUntick = viewModel::onUntick,
+                        onQuickEdit = viewModel::onQuickEdit,
+                        onQuickTyped = viewModel::onQuickTyped,
+                        onQuickSave = { focus.release(); viewModel.onQuickSave() },
+                        onQuickUndo = { focus.release(); viewModel.onQuickUndo() },
+                    )
+                }
+            }
+        }
+
+        if (quick != null && quick.asking) {
+            val goal = state.groups.flatMap { it.goals }.firstOrNull { it.goalId == quick.goalId }
+            if (goal != null) {
+                UnsavedBanner(
+                    name = goal.name,
+                    saved = quick.saved,
+                    typed = quick.count,
+                    unit = stringResource(goal.type.unitRes),
+                    onDiscard = {
+                        viewModel.onQuickUndo()
+                        pendingQuickLeave?.invoke()
+                        pendingQuickLeave = null
+                    },
+                    onSave = {
+                        viewModel.onQuickSave(then = pendingQuickLeave ?: {})
+                        pendingQuickLeave = null
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .imePadding()
+                        .padding(AppTheme.spacing.m),
                 )
             }
         }
@@ -146,9 +204,10 @@ fun DayScreen(
     }
 }
 
-/** Outside edit mode: "‹ 日历" back to the month on the left, ✎ on the right. */
+/** Outside edit mode: "‹ 日历" back to the month on the left, ✎ on the right. Both rest while [enabled] is false. */
 @Composable
-private fun ViewBar(onBackToMonth: () -> Unit, onEdit: () -> Unit, canEdit: Boolean) {
+private fun ViewBar(onBackToMonth: () -> Unit, onEdit: () -> Unit, canEdit: Boolean, enabled: Boolean) {
+    val tint = if (enabled) AppTheme.colors.accentText else AppTheme.colors.border
     Row(
         Modifier
             .fillMaxWidth()
@@ -160,26 +219,26 @@ private fun ViewBar(onBackToMonth: () -> Unit, onEdit: () -> Unit, canEdit: Bool
         Row(
             Modifier
                 .clip(AppTheme.shapes.pill)
-                .clickable(onClick = onBackToMonth)
+                .clickable(enabled = enabled, onClick = onBackToMonth)
                 .heightIn(min = AppTheme.spacing.minTouchTarget)
                 .padding(end = AppTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = AppTheme.colors.accentText)
-            Text(stringResource(R.string.day_back_to_calendar), style = AppTheme.type.label, color = AppTheme.colors.accentText)
+            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = tint)
+            Text(stringResource(R.string.day_back_to_calendar), style = AppTheme.type.label, color = tint)
         }
         if (canEdit) {
-            IconButton(onClick = onEdit) {
+            IconButton(onClick = onEdit, enabled = enabled) {
                 Box(
                     Modifier
                         .size(EditButtonSize)
-                        .border(EditButtonBorder, AppTheme.colors.accentText, AppTheme.shapes.pill),
+                        .border(EditButtonBorder, tint, AppTheme.shapes.pill),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_edit),
                         contentDescription = stringResource(R.string.day_edit),
-                        tint = AppTheme.colors.accentText,
+                        tint = tint,
                         modifier = Modifier.size(EditIconSize),
                     )
                 }
@@ -263,10 +322,16 @@ private fun DateTitle(
 private fun GoalGroupCard(
     group: GoalGroup,
     drafts: Map<Long, String>?,
+    quick: QuickEdit?,
+    canQuickEdit: Boolean,
     onDraftTyped: (Long, String) -> Unit,
     onTick: (Long) -> Unit,
     onUntick: (Long) -> Unit,
     onDone: () -> Unit,
+    onQuickEdit: (Long) -> Unit,
+    onQuickTyped: (String) -> Unit,
+    onQuickSave: () -> Unit,
+    onQuickUndo: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
         Text(
@@ -283,18 +348,26 @@ private fun GoalGroupCard(
             Column {
                 group.goals.forEachIndexed { i, goal ->
                     if (i > 0) HorizontalDivider(color = AppTheme.colors.border)
+                    val open = quick?.takeIf { it.goalId == goal.goalId }
                     CountRow(
                         name = goal.name,
                         type = goal.type,
                         count = goal.count,
                         target = goal.target,
                         done = goal.done,
-                        draft = drafts?.get(goal.goalId),
-                        onDraftTyped = { onDraftTyped(goal.goalId, it) },
+                        draft = open?.draft ?: drafts?.get(goal.goalId),
+                        onDraftTyped = { if (open != null) onQuickTyped(it) else onDraftTyped(goal.goalId, it) },
                         onTick = { onTick(goal.goalId) },
                         onUntick = { onUntick(goal.goalId) },
-                        onDone = onDone,
-                        modifier = Modifier.padding(horizontal = AppTheme.spacing.l, vertical = AppTheme.spacing.s),
+                        onDone = if (open != null) onQuickSave else onDone,
+                        undoTo = open?.saved,
+                        onUndo = onQuickUndo,
+                        onDoubleTap = if (canQuickEdit) ({ onQuickEdit(goal.goalId) }) else null,
+                        locked = quick != null,
+                        modifier = Modifier
+                            // The open row's faint tint: the screen's own background on the white card.
+                            .then(if (open != null) Modifier.background(AppTheme.colors.background) else Modifier)
+                            .padding(horizontal = AppTheme.spacing.l, vertical = AppTheme.spacing.s),
                     )
                 }
             }

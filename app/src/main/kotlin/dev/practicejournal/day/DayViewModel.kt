@@ -39,6 +39,8 @@ data class DayUiState(
     val drafts: Map<Long, String>? = null,
     /** In edit mode, whether any box differs from what's saved. */
     val hasChanges: Boolean = false,
+    /** Non-null while a double-tapped count is open (quick edit, spec §3.2). */
+    val quick: QuickEdit? = null,
     /** Goes up each time you finish today here; the ring plays the gold sparkle on each new value. */
     val celebration: Int = 0,
 ) {
@@ -52,6 +54,7 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
 
     private val untick = MutableStateFlow<UntickState?>(null)
     private val edit = MutableStateFlow<CountEdit?>(null)
+    private val quick = MutableStateFlow<QuickEdit?>(null)
 
     /** The saved day with its finish count, from one stream so the lotus and the sparkle arrive together. */
     private val saved: Flow<Saved> =
@@ -64,8 +67,12 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
     private data class Saved(val day: DayView, val celebration: Int)
 
     val state: StateFlow<DayUiState> =
-        combine(saved, days.today, untick, edit) { (saved, celebration), today, untick, edit ->
-            val day = edit?.let { saved.withCounts(it.counts) } ?: saved
+        combine(saved, days.today, untick, edit, quick) { (saved, celebration), today, untick, edit, quick ->
+            val day = when {
+                edit != null -> saved.withCounts(edit.counts)
+                quick != null -> saved.withCounts(mapOf(quick.goalId to quick.count))
+                else -> saved
+            }
             DayUiState(
                 date = date,
                 loading = false,
@@ -76,6 +83,7 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
                 untick = untick,
                 drafts = edit?.drafts,
                 hasChanges = edit?.hasChanges == true,
+                quick = quick,
                 celebration = celebration,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DayUiState(date))
@@ -101,6 +109,38 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
     /** Leaves edit mode and drops whatever the boxes hold. */
     fun onDiscard() {
         edit.value = null
+    }
+
+    /** A double-tap on a count: a box on that row alone, unless a box is already open. */
+    fun onQuickEdit(goalId: Long) {
+        if (edit.value != null || quick.value != null) return
+        val goal = state.value.groups.flatMap { it.goals }.firstOrNull { it.goalId == goalId } ?: return
+        quick.value = QuickEdit.start(goalId, goal.count)
+    }
+
+    fun onQuickTyped(text: String) {
+        quick.update { it?.typed(text) }
+    }
+
+    /** 完成, or 保存 on the banner: writes the count if it changed, closes the box, then [then]. */
+    fun onQuickSave(then: () -> Unit = {}) {
+        val open = quick.value ?: return
+        viewModelScope.launch {
+            if (!open.hasChanges || days.setCounts(date, mapOf(open.goalId to open.draft))) {
+                quick.value = null
+                then()
+            }
+        }
+    }
+
+    /** ↶, Back, or 放弃 on the banner: closes the box and keeps the saved count. */
+    fun onQuickUndo() {
+        quick.value = null
+    }
+
+    /** A tap off the box: asks about a change (the banner), or just closes the box. */
+    fun onQuickTappedElsewhere() {
+        quick.update { it?.tappedElsewhere() }
     }
 
     fun onTick(goalId: Long) {

@@ -23,8 +23,13 @@ class FocusHolder internal constructor(internal val requester: FocusRequester) {
 @Composable
 fun rememberFocusHolder(): FocusHolder = remember { FocusHolder(FocusRequester()) }
 
-/** The screen takes focus when you tap anywhere that isn't a control. */
-fun Modifier.holdsFocus(holder: FocusHolder): Modifier =
+/** The screen takes focus when you tap anywhere that isn't a control, then calls [onTap]. */
+fun Modifier.holdsFocus(holder: FocusHolder, onTap: () -> Unit = {}): Modifier =
     focusRequester(holder.requester)
         .focusTarget()
-        .pointerInput(holder) { detectTapGestures { holder.release() } }
+        .pointerInput(holder, onTap) {
+            detectTapGestures {
+                holder.release()
+                onTap()
+            }
+        }

@@ -13,6 +13,10 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -146,5 +150,78 @@ class CountRowTest {
         compose.onNodeWithTag(COUNT_BOX_TAG).performClick().assertIsFocused()
         compose.onNodeWithTag(COUNT_BOX_TAG).performImeAction()
         compose.onNodeWithTag(COUNT_BOX_TAG).assertIsNotFocused()
+    }
+
+    // Quick edit (spec §3.2). The host stands in for the ViewModel: a double-tap opens a box
+    // on this row, 完成 saves it, and ↶ puts the old count back.
+    private var quick by mutableStateOf<String?>(null)
+
+    private fun showQuick(start: Int) {
+        count = start
+        compose.setContent {
+            AppTheme {
+                val shown = quick?.let { it.toIntOrNull() ?: 0 } ?: count
+                CountRow(
+                    name = "大悲咒",
+                    type = PracticeType.NIANJING,
+                    count = shown,
+                    target = target,
+                    done = shown >= target,
+                    draft = quick,
+                    undoTo = if (quick != null) count else null,
+                    onDraftTyped = { quick = it },
+                    onTick = { count = target },
+                    onUntick = { untickAsked = true },
+                    onDone = { count = quick?.toIntOrNull() ?: 0; quick = null },
+                    onDoubleTap = { quick = count.toString() },
+                    onUndo = { quick = null },
+                )
+            }
+        }
+    }
+
+    @Test fun `double-tapping the count opens a box on that row, focused`() {
+        showQuick(7)
+        compose.onNodeWithTag(COUNT_TEXT_TAG).performTouchInput { doubleClick() }
+        compose.onNodeWithTag(COUNT_BOX_TAG).assertTextEquals("7").assertIsFocused()
+    }
+
+    @Test fun `a single tap on the count does nothing`() {
+        showQuick(7)
+        compose.onNodeWithTag(COUNT_TEXT_TAG).performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithTag(COUNT_BOX_TAG).assertDoesNotExist()
+    }
+
+    @Test fun `while open, the checkbox gives way to undo with the old count`() {
+        showQuick(7)
+        compose.onNodeWithTag(COUNT_TEXT_TAG).performTouchInput { doubleClick() }
+        compose.onNodeWithTag(CHECKBOX_TAG).assertDoesNotExist()
+        compose.onNodeWithContentDescription("撤销，改回 7").assertExists()
+    }
+
+    @Test fun `undo puts the old count back`() {
+        showQuick(7)
+        compose.onNodeWithTag(COUNT_TEXT_TAG).performTouchInput { doubleClick() }
+        compose.onNodeWithTag(COUNT_BOX_TAG).performTextReplacement("30")
+        compose.onNodeWithTag(UNDO_TAG).performClick()
+        compose.onNodeWithTag(COUNT_TEXT_TAG).assertTextEquals("7")
+        compose.onNodeWithTag(CHECKBOX_TAG).assertIsOff()
+    }
+
+    @Test fun `Done on the keyboard saves the quick edit`() {
+        showQuick(7)
+        compose.onNodeWithTag(COUNT_TEXT_TAG).performTouchInput { doubleClick() }
+        compose.onNodeWithTag(COUNT_BOX_TAG).performTextReplacement("30")
+        compose.onNodeWithTag(COUNT_BOX_TAG).performImeAction()
+        compose.onNodeWithTag(COUNT_TEXT_TAG).assertTextEquals("30")
+        compose.onNodeWithTag(CHECKBOX_TAG).assertIsOn()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test fun `TalkBack can open the box without a double-tap`() {
+        showQuick(7)
+        compose.onNodeWithTag(COUNT_TEXT_TAG).performCustomAccessibilityActionWithLabel("编辑完成数")
+        compose.onNodeWithTag(COUNT_BOX_TAG).assertTextEquals("7")
     }
 }
