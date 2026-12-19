@@ -6,6 +6,7 @@ import dev.practicejournal.core.days.model.GoalDay
 import dev.practicejournal.core.days.model.GoalGroup
 import dev.practicejournal.core.goals.rules.GoalFacts
 import dev.practicejournal.core.goals.rules.isDue
+import dev.practicejournal.core.goals.rules.nameOn
 import dev.practicejournal.core.goals.rules.targetOn
 import java.time.LocalDate
 
@@ -19,7 +20,7 @@ internal fun status(date: LocalDate, today: LocalDate, due: List<GoalDay>): DayS
 }
 
 /**
- * Builds [date] from the stored facts: which goals were due, the target each had that day,
+ * Builds [date] from the stored facts: which goals were due, the name and target each had that day,
  * and its count ([countsOnDate] by goal id; a missing row means 0).
  */
 internal fun buildDay(
@@ -33,8 +34,9 @@ internal fun buildDay(
         .sortedWith(compareBy({ it.sortOrder }, { it.id }))
         .mapNotNull { goal ->
             val target = targetOn(goal.history, date) ?: return@mapNotNull null
+            val name = nameOn(goal.names, date) ?: return@mapNotNull null
             val count = countsOnDate[goal.id] ?: 0
-            GoalDay(goal.id, goal.type, goal.name, target, count, isDone(count, target))
+            GoalDay(goal.id, goal.type, name, target, count, isDone(count, target))
         }
     val groups = due.groupBy { it.type }
         .toSortedMap()

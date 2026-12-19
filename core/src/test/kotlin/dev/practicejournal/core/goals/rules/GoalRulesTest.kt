@@ -44,6 +44,26 @@ class GoalRulesTest {
     @Test fun `deleting after completing today keeps it on today`() =
         assertEquals(d("12-11"), deletionDate(today = d("12-10"), todaysCount = 21))
 
+    private val names = listOf(NameChange(d("12-01"), "大悲咒"), NameChange(d("12-08"), "心经"))
+
+    @Test fun `the day before a rename keeps the old name`() = assertEquals("大悲咒", nameOn(names, d("12-07")))
+
+    @Test fun `a rename applies from its own day`() = assertEquals("心经", nameOn(names.reversed(), d("12-08")))
+
+    @Test fun `no name before the first one`() = assertNull(nameOn(names, d("11-30")))
+
+    @Test fun `an edit applies from today while today's target isn't met`() =
+        assertEquals(d("12-10"), editTakesEffect(today = d("12-10"), todaysCount = 20, todaysTarget = 21))
+
+    @Test fun `an edit applies from today when nothing is done`() =
+        assertEquals(d("12-10"), editTakesEffect(today = d("12-10"), todaysCount = 0, todaysTarget = 21))
+
+    @Test fun `an edit waits for tomorrow once today's target is met`() =
+        assertEquals(d("12-11"), editTakesEffect(today = d("12-10"), todaysCount = 21, todaysTarget = 21))
+
+    @Test fun `an edit waits for tomorrow when today went past the target`() =
+        assertEquals(d("12-11"), editTakesEffect(today = d("12-10"), todaysCount = 30, todaysTarget = 21))
+
     @Test fun `practice type codes are fixed`() =
         assertEquals(listOf("nianjing", "xiaofangzi", "baihua"), PracticeType.entries.map { it.code })
 

@@ -12,6 +12,7 @@ import dev.practicejournal.core.days.rules.streak
 import dev.practicejournal.core.days.rules.tickedCount
 import dev.practicejournal.core.days.rules.untickAllowed
 import dev.practicejournal.core.goals.historyByGoal
+import dev.practicejournal.core.goals.namesByGoal
 import dev.practicejournal.core.goals.rules.GoalFacts
 import dev.practicejournal.core.goals.rules.targetOn
 import java.time.LocalDate
@@ -33,11 +34,17 @@ class DaysRepository internal constructor(
 
     private val countDao = db.countDao()
 
-    /** Every goal with its target history, deleted goals included, because past days show them. */
+    /** Every goal with its name and target histories, deleted goals included, because past days show them. */
     private val goalFacts: Flow<List<GoalFacts>> =
-        combine(db.goalDao().goals(), db.goalDao().targets()) { goals, targets ->
+        combine(db.goalDao().goals(), db.goalDao().names(), db.goalDao().targets()) { goals, names, targets ->
+            val nameHistory = names.namesByGoal()
             val history = targets.historyByGoal()
-            goals.map { GoalFacts(it.id, it.type, it.name, it.startDate, it.deletedDate, history[it.id].orEmpty(), it.sortOrder) }
+            goals.map {
+                GoalFacts(
+                    it.id, it.type, nameHistory[it.id].orEmpty(), it.startDate, it.deletedDate,
+                    history[it.id].orEmpty(), it.sortOrder,
+                )
+            }
         }
 
     fun day(date: LocalDate): Flow<DayView> =

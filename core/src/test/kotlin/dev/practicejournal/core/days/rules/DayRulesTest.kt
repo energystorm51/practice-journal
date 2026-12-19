@@ -6,6 +6,7 @@ import dev.practicejournal.core.goals.model.PracticeType.BAIHUA
 import dev.practicejournal.core.goals.model.PracticeType.NIANJING
 import dev.practicejournal.core.goals.model.PracticeType.XIAOFANGZI
 import dev.practicejournal.core.goals.rules.GoalFacts
+import dev.practicejournal.core.goals.rules.NameChange
 import dev.practicejournal.core.goals.rules.TargetChange
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -26,7 +27,7 @@ class DayRulesTest {
     ) = GoalFacts(
         id = id,
         type = type,
-        name = "goal $id",
+        names = listOf(NameChange(d(start), "goal $id")),
         startDate = d(start),
         deletedDate = deleted?.let(::d),
         history = listOf(TargetChange(d(start), target)) + changes,
@@ -37,6 +38,12 @@ class DayRulesTest {
 
     private fun day(date: String, goals: List<GoalFacts>, counts: Map<Long, Int>) =
         buildDay(d(date), today, goals, counts)
+
+    @Test fun `each day shows the name the goal had that day`() {
+        val renamed = a.copy(names = a.names + NameChange(d("12-08"), "心经"))
+        assertEquals("goal 1", day("12-07", listOf(renamed), emptyMap()).groups.single().goals.single().name)
+        assertEquals("心经", day("12-08", listOf(renamed), emptyMap()).groups.single().goals.single().name)
+    }
 
     @Test fun `nothing due`() =
         assertEquals(DayStatus.NONE, day("11-25", listOf(a, b), emptyMap()).status)

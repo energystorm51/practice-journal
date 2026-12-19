@@ -74,8 +74,9 @@ These make the app nicer to use. The core doesn't depend on them.
 - Every goal applies **every day**.
 - Goals are shown **grouped by type**. The types keep a fixed order; within a type, goals are in the order you set in 功课 (newest last), and every day, past ones included, shows them in that order.
 - **A new goal counts from the day it's added.** This can take away today's lotus until the new goal is met too.
-- **Changing a target takes effect from today.** Past days keep the target they had at the time. Changing it twice on one day keeps only the last value.
-- **Editing a goal's name** changes it everywhere, including past days.
+- **Editing a goal's name or target** (agreed 2026-12-19) takes effect **from today**, or **from tomorrow if this goal's count today has already reached today's target**, so a finished goal keeps reading as it was finished. Past days keep the name and target they had at the time. Changing a value twice before it takes effect keeps only the last one.
+  - 功课 and the edit sheet show **today's** name and target, so an edit waiting for tomorrow doesn't show until then.
+  - Saving the sheet changes only the fields that differ from today's. A changed field replaces any change of it already waiting for tomorrow; an unchanged field leaves that change in place.
 - **Deleting a goal** removes it from the 功课 list. If today has any count for it (complete or partial), it stays on today and goes from tomorrow; otherwise it goes from today. Past days still show it with its records, and a deleted goal can't be restored.
 
 ### 3.2 Recording progress
@@ -383,7 +384,7 @@ core/src/main/kotlin/dev/practicejournal/core/
     GoalsRepository.kt
     model/         Goal, PracticeType
     rules/         target lookup, deletion date
-    data/          goal and goal_target entities and DAO
+    data/          goal, goal_name and goal_target entities and DAO
   days/
     DaysRepository.kt
     model/         DayView, MonthView
@@ -422,7 +423,7 @@ core/src/main/kotlin/dev/practicejournal/core/
 
 | Repository | Reads | Writes |
 |---|---|---|
-| `GoalsRepository` | active goals, grouped by type in the chosen order | add, edit name, change target (from today), delete (§3.1), reorder within a type |
+| `GoalsRepository` | active goals, grouped by type in the chosen order | add, edit name and target (from today, or tomorrow once today's target is met), delete (§3.1), reorder within a type |
 | `DaysRepository` | `day(date)`: due goals with target, count and done, plus status, reasons and note. `month(yearMonth)`: each day's status, lunar date and special-date code, plus the month's lotus count and the next 初一. The streak. Missed days with no reason (catch-up). | set a count, save several counts at once (edit mode), tick, save a day's reasons and note |
 | `WeeksRepository` | the list of weeks, and one week's summary | none |
 | `ReasonsRepository` | visible reasons, all reasons | add, rename, hide, seed the defaults on first run (labels passed in from `app`'s strings) |
@@ -491,8 +492,9 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 | Table | Columns | Primary key | Notes |
 |---|---|---|---|
-| `goal` | `id`, `practiceType` (code), `name`, `startDate`, `deletedDate?`, `sortOrder` | `id` | A non-null `deletedDate` means the goal is deleted from that date on (§3.1). `sortOrder` places the goal within its type; a new goal goes last. `practiceType` is `nianjing`, `xiaofangzi` or `baihua`; these codes never change, because exports store them. |
+| `goal` | `id`, `practiceType` (code), `startDate`, `deletedDate?`, `sortOrder` | `id` | A non-null `deletedDate` means the goal is deleted from that date on (§3.1). `sortOrder` places the goal within its type; a new goal goes last. `practiceType` is `nianjing`, `xiaofangzi` or `baihua`; these codes never change, because exports store them. |
 | `goal_target` | `goalId`, `effectiveFrom`, `target` | (`goalId`, `effectiveFrom`) | Target history. The target on date d is the latest row with `effectiveFrom ≤ d`. |
+| `goal_name` | `goalId`, `effectiveFrom`, `name` | (`goalId`, `effectiveFrom`) | Name history, read like the targets. Added in schema version 3; the migration gave each goal its name from its start date. |
 | `goal_count` | `goalId`, `date`, `count` | (`goalId`, `date`) | One row per goal per day, created on first entry. A missing row means 0. |
 | `reason` | `id`, `label`, `hidden` | `id` | The editable list. `hidden` removes it from the picker. |
 | `day_reason` | `date`, `reasonId`, `label` | (`date`, `reasonId`) | One row per reason picked for a day. The label is a snapshot taken when picked. |
@@ -516,7 +518,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 ### 6.3 Derived values (calculated, never stored)
 
-- **Goals due on date d:** `startDate ≤ d` and (`deletedDate` is null or `d < deletedDate`), each with its target from the history.
+- **Goals due on date d:** `startDate ≤ d` and (`deletedDate` is null or `d < deletedDate`), each with its name and target from their histories.
 - **Goal done:** `count ≥ target`. A missing row means a count of 0.
 - **DayStatus, Streak, WeekSummary, catch-up list, reminder times:** worked out in the `rules/` folders of `core` from the above.
 
@@ -536,7 +538,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 - **`rules/` in `core`:** JVM unit tests, written test-first, most of the test suite. They cover:
   - day status
   - streaks, including midnight and editing a past day into a lotus
-  - target history
+  - target and name history, and the day an edit takes effect
   - the deletion date
   - week boundaries and summaries
   - grouping reasons by label

@@ -3,6 +3,7 @@ package dev.practicejournal.core.days.rules
 import dev.practicejournal.core.days.model.DayStatus
 import dev.practicejournal.core.goals.model.PracticeType
 import dev.practicejournal.core.goals.rules.GoalFacts
+import dev.practicejournal.core.goals.rules.NameChange
 import dev.practicejournal.core.goals.rules.TargetChange
 import java.time.LocalDate
 import java.time.YearMonth
@@ -13,7 +14,7 @@ class MonthRulesTest {
 
     private val today = LocalDate.parse("2026-12-10")
     private val start = LocalDate.parse("2026-11-01")
-    private val goal = GoalFacts(1, PracticeType.NIANJING, "大悲咒", start, null, listOf(TargetChange(start, 21)))
+    private val goal = GoalFacts(1, PracticeType.NIANJING, listOf(NameChange(start, "大悲咒")), start, null, listOf(TargetChange(start, 21)))
 
     private fun metOn(vararg dates: String) =
         dates.associate { LocalDate.parse(it) to mapOf(1L to 21) }

@@ -14,10 +14,11 @@ internal abstract class GoalDao {
     @Insert
     abstract suspend fun insertGoal(goal: GoalEntity): Long
 
-    /** A goal and its first target, both from [start]. It goes after every other goal. */
+    /** A goal with its first name and target, all from [start]. It goes after every other goal. */
     @Transaction
     open suspend fun insertGoalWithTarget(type: PracticeType, name: String, start: LocalDate, target: Int): Long {
-        val id = insertGoal(GoalEntity(type = type, name = name, startDate = start, sortOrder = lastSortOrder() + 1))
+        val id = insertGoal(GoalEntity(type = type, startDate = start, sortOrder = lastSortOrder() + 1))
+        upsertName(GoalNameEntity(id, start, name))
         upsertTarget(GoalTargetEntity(id, start, target))
         return id
     }
@@ -26,8 +27,28 @@ internal abstract class GoalDao {
     @Upsert
     abstract suspend fun upsertTarget(target: GoalTargetEntity)
 
-    @Query("UPDATE goal SET name = :name WHERE id = :id")
-    abstract suspend fun updateName(id: Long, name: String)
+    @Upsert
+    abstract suspend fun upsertName(name: GoalNameEntity)
+
+    @Query("DELETE FROM goal_target WHERE goalId = :goalId AND effectiveFrom > :date")
+    abstract suspend fun deleteTargetsAfter(goalId: Long, date: LocalDate)
+
+    @Query("DELETE FROM goal_name WHERE goalId = :goalId AND effectiveFrom > :date")
+    abstract suspend fun deleteNamesAfter(goalId: Long, date: LocalDate)
+
+    /** [target] from [from] on, replacing any change still waiting after it. */
+    @Transaction
+    open suspend fun changeTarget(goalId: Long, from: LocalDate, target: Int) {
+        deleteTargetsAfter(goalId, from)
+        upsertTarget(GoalTargetEntity(goalId, from, target))
+    }
+
+    /** [name] from [from] on, replacing any rename still waiting after it. */
+    @Transaction
+    open suspend fun changeName(goalId: Long, from: LocalDate, name: String) {
+        deleteNamesAfter(goalId, from)
+        upsertName(GoalNameEntity(goalId, from, name))
+    }
 
     @Query("SELECT COALESCE(MAX(sortOrder), 0) FROM goal")
     abstract suspend fun lastSortOrder(): Int
@@ -50,4 +71,7 @@ internal abstract class GoalDao {
 
     @Query("SELECT * FROM goal_target ORDER BY goalId, effectiveFrom")
     abstract fun targets(): Flow<List<GoalTargetEntity>>
+
+    @Query("SELECT * FROM goal_name ORDER BY goalId, effectiveFrom")
+    abstract fun names(): Flow<List<GoalNameEntity>>
 }

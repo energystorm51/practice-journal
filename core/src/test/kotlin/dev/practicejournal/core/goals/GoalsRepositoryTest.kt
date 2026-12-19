@@ -1,5 +1,8 @@
 package dev.practicejournal.core.goals
 
+import dev.practicejournal.core.days.DaysRepository
+import dev.practicejournal.core.days.data.GoalCountEntity
+import dev.practicejournal.core.goals.data.GoalNameEntity
 import dev.practicejournal.core.goals.data.GoalTargetEntity
 import dev.practicejournal.core.goals.model.GoalProblem
 import dev.practicejournal.core.goals.model.PracticeType.BAIHUA
@@ -28,6 +31,11 @@ class GoalsRepositoryTest {
 
     private suspend fun goalRow(id: Long) = db.goalDao().goals().first().single { it.id == id }
     private suspend fun targetRows(id: Long) = db.goalDao().targets().first().filter { it.goalId == id }
+    private suspend fun nameRows(id: Long) = db.goalDao().names().first().filter { it.goalId == id }
+    private suspend fun nameOn(day: String) = DaysRepository(db, fixedToday()).day(date(day)).first()
+        .groups.single().goals.single().name
+    private suspend fun countToday(id: Long, count: Int) = db.countDao().upsert(GoalCountEntity(id, date("12-10"), count))
+    private suspend fun goalSince1st() = db.goalDao().insertGoalWithTarget(NIANJING, "大悲咒", date("12-01"), 21)
 
     @Test fun `adding a goal starts it today with today's target`() = runTest {
         assertEquals(emptySet<GoalProblem>(), goals.add(NIANJING, " 大悲咒 ", "21"))
@@ -37,6 +45,7 @@ class GoalsRepositoryTest {
         assertEquals(21, goal.target)
         assertEquals(date("12-10"), goalRow(goal.id).startDate)
         assertEquals(listOf(GoalTargetEntity(goal.id, date("12-10"), 21)), targetRows(goal.id))
+        assertEquals(listOf(GoalNameEntity(goal.id, date("12-10"), "大悲咒")), nameRows(goal.id))
     }
 
     @Test fun `goals are listed by type, then in the order added`() = runTest {
@@ -98,18 +107,39 @@ class GoalsRepositoryTest {
         assertEquals(setOf(GoalProblem.TARGET_INVALID), goals.problems("大悲咒", "2.5"))
     }
 
-    @Test fun `renaming changes the one stored name, so past days show it too`() = runTest {
-        goals.add(NIANJING, "大悲咒", "21")
-        val id = goals.activeGoals.first().single().id
+    @Test fun `a rename applies from today and past days keep the old name`() = runTest {
+        val id = goalSince1st()
 
         goals.edit(id, "心经", "21")
 
-        assertEquals("心经", goalRow(id).name)
+        assertEquals("心经", goals.activeGoals.first().single().name)
+        assertEquals("心经", nameOn("12-10"))
+        assertEquals("大悲咒", nameOn("12-09"))
         assertEquals(1, targetRows(id).size)
     }
 
+    @Test fun `a rename after some work today still applies from today`() = runTest {
+        val id = goalSince1st()
+        countToday(id, 20)
+
+        goals.edit(id, "心经", "21")
+
+        assertEquals("心经", nameOn("12-10"))
+    }
+
+    @Test fun `a rename once today's target is met waits for tomorrow`() = runTest {
+        val id = goalSince1st()
+        countToday(id, 21)
+
+        goals.edit(id, "心经", "21")
+
+        assertEquals("大悲咒", goals.activeGoals.first().single().name)
+        assertEquals("大悲咒", nameOn("12-10"))
+        assertEquals("心经", nameOn("12-11"))
+    }
+
     @Test fun `a new target applies from today and keeps the old one for past days`() = runTest {
-        val id = db.goalDao().insertGoalWithTarget(NIANJING, "大悲咒", date("12-01"), 21)
+        val id = goalSince1st()
 
         goals.edit(id, "大悲咒", "30")
 
@@ -120,13 +150,52 @@ class GoalsRepositoryTest {
         )
     }
 
+    @Test fun `a new target once today's target is met waits for tomorrow`() = runTest {
+        val id = goalSince1st()
+        countToday(id, 25)
+
+        goals.edit(id, "大悲咒", "30")
+
+        assertEquals(21, goals.activeGoals.first().single().target)
+        assertEquals(
+            listOf(GoalTargetEntity(id, date("12-01"), 21), GoalTargetEntity(id, date("12-11"), 30)),
+            targetRows(id),
+        )
+    }
+
     @Test fun `changing a target twice in a day keeps the last`() = runTest {
-        val id = db.goalDao().insertGoalWithTarget(NIANJING, "大悲咒", date("12-01"), 21)
+        val id = goalSince1st()
 
         goals.edit(id, "大悲咒", "30")
         goals.edit(id, "大悲咒", "25")
 
         assertEquals(listOf(21, 25), targetRows(id).map { it.target })
+    }
+
+    @Test fun `editing only the name keeps a target waiting for tomorrow`() = runTest {
+        val id = goalSince1st()
+        countToday(id, 21)
+        goals.edit(id, "大悲咒", "30")
+
+        goals.edit(id, "心经", "21")
+
+        assertEquals(listOf(21, 30), targetRows(id).map { it.target })
+        assertEquals("心经", nameOn("12-11"))
+    }
+
+    @Test fun `a change for today replaces one waiting for tomorrow`() = runTest {
+        val id = goalSince1st()
+        countToday(id, 21)
+        goals.edit(id, "心经", "30")
+        countToday(id, 5)
+
+        goals.edit(id, "往生咒", "25")
+
+        assertEquals(
+            listOf(GoalTargetEntity(id, date("12-01"), 21), GoalTargetEntity(id, date("12-10"), 25)),
+            targetRows(id),
+        )
+        assertEquals(listOf("大悲咒", "往生咒"), nameRows(id).map { it.name })
     }
 
     @Test fun `deleting with nothing done today removes it from today`() = runTest {
@@ -140,7 +209,7 @@ class GoalsRepositoryTest {
 
     @Test fun `deleting after some work today keeps it on today`() = runTest {
         val id = db.goalDao().insertGoalWithTarget(NIANJING, "大悲咒", date("12-01"), 21)
-        db.countDao().upsert(dev.practicejournal.core.days.data.GoalCountEntity(id, date("12-10"), 5))
+        countToday(id, 5)
 
         goals.delete(id)
 
@@ -150,7 +219,7 @@ class GoalsRepositoryTest {
 
     @Test fun `deleting keeps past counts`() = runTest {
         val id = db.goalDao().insertGoalWithTarget(NIANJING, "大悲咒", date("12-01"), 21)
-        db.countDao().upsert(dev.practicejournal.core.days.data.GoalCountEntity(id, date("12-05"), 21))
+        db.countDao().upsert(GoalCountEntity(id, date("12-05"), 21))
 
         goals.delete(id)
 
