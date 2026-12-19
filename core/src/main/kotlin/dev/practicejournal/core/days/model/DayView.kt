@@ -31,7 +31,7 @@ data class DayView(
     )
 }
 
-/** The goals of one type, in the order they were added. */
+/** The goals of one type, in the order set on 功课. */
 data class GoalGroup(val type: PracticeType, val goals: List<GoalDay>)
 
 /** One goal on one day, with that day's target. */
