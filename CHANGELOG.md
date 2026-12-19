@@ -16,6 +16,17 @@ Stages aren't tied to version numbers. Finishing one is a minor release, includi
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-19
+
+### Added
+
+- Add a gold lotus app icon, with a themed-icon layer ([e4aed43](https://github.com/energystorm51/practice-journal/commit/e4aed43f57abeb589b555f3375a8df96d5303184))
+- Double-tap a count on the day screen to edit just that one ([de20d5a](https://github.com/energystorm51/practice-journal/commit/de20d5ad00f9f825477e6ceb0eddf5546470e152))
+
+### Changed
+
+- Apply a goal edit from tomorrow once today's target is met, and keep old names on past days ([9c23c23](https://github.com/energystorm51/practice-journal/commit/9c23c234e66c1f24a1e64085837dfa1c331b72d1))
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
