@@ -33,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +84,10 @@ fun DayScreen(
     // Quick edit (spec §3.2): Back puts the old count back; a tab asks first, like a tap off the box.
     val quick = state.quick
     var pendingQuickLeave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    // The tab belongs to the banner: once that's put away (typing, 完成, ✓, ↶), a later one mustn't go there.
+    LaunchedEffect(quick?.asking) {
+        if (quick?.asking != true) pendingQuickLeave = null
+    }
     val leaveQuick: (then: () -> Unit) -> Unit = { then ->
         focus.release()
         if (state.quick?.hasChanges == true) {
