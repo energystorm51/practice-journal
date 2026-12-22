@@ -2,6 +2,18 @@
 
 All notable changes to 功课本 are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-22
+
+### Changed
+
+- Show the pink lotus as the app icon ([fd8bf49](https://github.com/energystorm51/practice-journal/commit/fd8bf49395b4117434878b025fcb00ccfa76092b))
+- Add a ✓ beside undo to save a double-tapped count ([2a7dfbe](https://github.com/energystorm51/practice-journal/commit/2a7dfbeff8331636e04028eaadc6d562ac110227))
+- Reset a goal to 0 when it's unticked, without asking how many ([ffee17b](https://github.com/energystorm51/practice-journal/commit/ffee17bbc9ed3983df1ab32edec811c4a7b9806e))
+
+### Fixed
+
+- Stop a later unsaved-change banner from jumping to a tab tapped earlier ([ae54210](https://github.com/energystorm51/practice-journal/commit/ae54210ac978f05349dc17e293723fb938ea45aa))
+
 ## [0.2.1] - 2026-12-19
 
 ### Added

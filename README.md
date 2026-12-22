@@ -16,7 +16,7 @@ The full design is in [`docs/superpowers/specs/2026-12-07-practice-journal-desig
 
 ## Status
 
-The app is built and installed in stages, each one a working APK (spec §10). Stages 0, 1 and 2 are done: the daily loop and reminders are in use (0.2.1). Next is Stage 3, export and import, which completes v1 as 0.3.0.
+The app is built and installed in stages, each one a working APK (spec §10). Stages 0, 1 and 2 are done: the daily loop and reminders are in use (0.2.2). Next is Stage 3, export and import, which completes v1 as 0.3.0.
 
 0. Setup · 1. Daily loop · 2. Reminders · 3. Export and import (0.3.0, completes v1: the core) · 4. Long-term goals (discovery first) · 5. Reasons · 6. Weekly report · 7. Lunar and wisdom
 
