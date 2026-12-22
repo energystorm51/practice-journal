@@ -50,7 +50,6 @@ class CountRowTest {
 
     private var count by mutableIntStateOf(0)
     private var draft by mutableStateOf<String?>(null)
-    private var untickAsked by mutableStateOf(false)
     private val target = 21
 
     private fun show(start: Int, editing: Boolean = false) {
@@ -71,7 +70,7 @@ class CountRowTest {
                         draft = draft,
                         onDraftTyped = { draft = it },
                         onTick = { count = target },
-                        onUntick = { untickAsked = true },
+                        onUntick = { count = 0 },
                         onDone = holder::release,
                     )
                 }
@@ -92,12 +91,11 @@ class CountRowTest {
         compose.onNodeWithTag(CHECKBOX_TAG).assertIsOn()
     }
 
-    @Test fun `unticking asks first and stays ticked`() {
-        show(21)
+    @Test fun `unticking sets the count to 0`() {
+        show(30)
         compose.onNodeWithTag(CHECKBOX_TAG).performClick()
-        assertEquals(true, untickAsked)
-        compose.onNodeWithTag(CHECKBOX_TAG).assertIsOn()
-        compose.onNodeWithTag(COUNT_TEXT_TAG).assertTextEquals("21")
+        compose.onNodeWithTag(COUNT_TEXT_TAG).assertTextEquals("0")
+        compose.onNodeWithTag(CHECKBOX_TAG).assertIsOff()
     }
 
     @Test fun `in edit mode the count is a box and the checkbox can't be used`() {
@@ -171,7 +169,7 @@ class CountRowTest {
                     undoTo = if (quick != null) count else null,
                     onDraftTyped = { quick = it },
                     onTick = { count = target },
-                    onUntick = { untickAsked = true },
+                    onUntick = { count = 0 },
                     onDone = { count = quick?.toIntOrNull() ?: 0; quick = null },
                     onDoubleTap = { quick = count.toString() },
                     onUndo = { quick = null },

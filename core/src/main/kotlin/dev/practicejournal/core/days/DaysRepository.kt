@@ -10,7 +10,6 @@ import dev.practicejournal.core.days.rules.month
 import dev.practicejournal.core.days.rules.parseTyped
 import dev.practicejournal.core.days.rules.streak
 import dev.practicejournal.core.days.rules.tickedCount
-import dev.practicejournal.core.days.rules.untickAllowed
 import dev.practicejournal.core.goals.historyByGoal
 import dev.practicejournal.core.goals.namesByGoal
 import dev.practicejournal.core.goals.rules.GoalFacts
@@ -92,12 +91,9 @@ class DaysRepository internal constructor(
         save(date, goalId, tickedCount(target))
     }
 
-    /** Unticks with the real count, which must be below that day's target. False if it isn't. */
-    suspend fun untick(date: LocalDate, goalId: Long, text: String): Boolean {
-        val count = parseTyped(text) ?: return false
-        val target = targetFor(date, goalId) ?: return false
-        if (!untickAllowed(count, target)) return false
-        return save(date, goalId, count)
+    /** Unticks a goal: its count goes back to 0. */
+    suspend fun untick(date: LocalDate, goalId: Long) {
+        save(date, goalId, 0)
     }
 
     private suspend fun targetFor(date: LocalDate, goalId: Long): Int? =

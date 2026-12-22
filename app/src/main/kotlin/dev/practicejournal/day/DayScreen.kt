@@ -181,17 +181,6 @@ fun DayScreen(
         }
     }
 
-    state.untick?.let { open ->
-        UntickDialog(
-            name = open.goal.name,
-            target = open.goal.target,
-            unit = stringResource(open.goal.type.unitRes),
-            error = open.error,
-            onConfirm = viewModel::onUntickConfirm,
-            onCancel = viewModel::onUntickCancel,
-        )
-    }
-
     pendingLeave?.let { go ->
         DiscardDialog(
             onDiscard = {

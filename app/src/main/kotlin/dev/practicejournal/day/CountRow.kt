@@ -68,7 +68,7 @@ private val CountBoxFocusedBorder = 2.dp
 /**
  * One goal on one day: its name, its count, "/ target unit" and a checkbox, kept in step
  * (spec §3.2). Outside edit mode ([draft] is null) the count is text and the checkbox works:
- * ticking reports a tick, and unticking asks the parent, which opens the dialog. In edit mode
+ * it reports a tick or an untick, and the parent saves the target or 0. In edit mode
  * the count is a number box holding [draft], typing reports the new text, and the checkbox only
  * shows [done], which the parent works out from the box. [onDone] is the keyboard's Done key;
  * the screen takes the focus back (see [FocusHolder]).
@@ -207,9 +207,9 @@ private fun SaveButton(onSave: () -> Unit) {
 private val UndoIconSize = 18.dp
 
 /**
- * The number box, in edit mode and in the untick dialog: room for five digits, centred, with
+ * The number box, in edit mode and quick edit: room for five digits, centred, with
  * a faint 0 when empty, since blank means 0. It keeps its own text and cursor while you type,
- * and takes [text] whenever the two disagree. [error] draws the border in the error colour.
+ * and takes [text] whenever the two disagree.
  */
 @Composable
 internal fun CountBox(
@@ -218,7 +218,6 @@ internal fun CountBox(
     onTyped: (String) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    error: Boolean = false,
     focusOnOpen: Boolean = false,
 ) {
     var field by remember { mutableStateOf(TextFieldValue(text)) }
@@ -267,12 +266,8 @@ internal fun CountBox(
             Box(
                 Modifier
                     .border(
-                        width = if (focused || error) CountBoxFocusedBorder else DividerDefaults.Thickness,
-                        color = when {
-                            error -> AppTheme.colors.statusMissing
-                            focused -> AppTheme.colors.accent
-                            else -> AppTheme.colors.border
-                        },
+                        width = if (focused) CountBoxFocusedBorder else DividerDefaults.Thickness,
+                        color = if (focused) AppTheme.colors.accent else AppTheme.colors.border,
                         shape = AppTheme.shapes.cell,
                     )
                     .padding(horizontal = AppTheme.spacing.xs),

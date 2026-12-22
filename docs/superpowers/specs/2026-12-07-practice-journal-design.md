@@ -83,7 +83,7 @@ These make the app nicer to use. The core doesn't depend on them.
 
 - Each goal on a day shows its **count** ("7 / 21 遍") and a **checkbox**, kept in step:
   - Ticking the checkbox sets the count to the target.
-  - Unticking asks for the real count, which must be below the target.
+  - Unticking sets the count to 0 straight away, with no dialog (changed 2026-12-22). A partial count is entered with quick edit or ✎.
 - **Changing counts is an edit mode**, so a stray tap can't change a number. ✎ at the top right of the day turns every count into a number box, and the top bar shows 取消 and 保存.
   - While editing, each checkbox follows its box (a count that reaches the target shows ticked) and the ring shows the new values, but nothing is saved until 保存. The checkboxes and ‹ › can't be used.
   - 取消, Back or another tab leaves edit mode. If anything has changed, it first asks 放弃修改？, with 放弃 (drop the changes and go) or 继续编辑 (stay).
@@ -526,7 +526,7 @@ Dates are stored as ISO text (`2026-12-09`), which is readable and sorts correct
 
 - **Time and timezone:** dates are `LocalDate` in the phone's timezone. "Today" comes from `Today.kt`, built on a `java.time.Clock`, so tests can fix it.
 - **Today crosses midnight while the app is open:** the screens recompute, and the old today becomes a past day.
-- **Unticking a goal:** a dialog asks for the real count. Cancelling keeps the tick.
+- **Unticking a goal:** the count goes to 0, even from above the target. Ticking again gives the target, not the old count.
 - **Invalid counts:** counts can't be negative. A count above the target is allowed and still counts as done.
 - **A day with no due goals:** neutral, with no prompt.
 - **Notifications disabled:** show a banner in 设置 with a link to the system settings.

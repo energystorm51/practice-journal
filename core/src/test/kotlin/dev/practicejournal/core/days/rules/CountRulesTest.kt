@@ -33,12 +33,4 @@ class CountRulesTest {
     @Test fun `letters are rejected`() = assertNull(parseTyped("abc"))
 
     @Test fun `decimals are rejected`() = assertNull(parseTyped("1.5"))
-
-    @Test fun `unticking to a lower count is allowed`() = assertTrue(untickAllowed(n = 5, target = 21))
-
-    @Test fun `unticking to zero is allowed`() = assertTrue(untickAllowed(n = 0, target = 21))
-
-    @Test fun `unticking to the target is refused`() = assertFalse(untickAllowed(n = 21, target = 21))
-
-    @Test fun `unticking to a negative count is refused`() = assertFalse(untickAllowed(n = -1, target = 21))
 }

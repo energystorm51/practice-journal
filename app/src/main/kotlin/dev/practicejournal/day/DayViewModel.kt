@@ -9,7 +9,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.practicejournal.PracticeJournalApp
 import dev.practicejournal.core.days.DaysRepository
 import dev.practicejournal.core.days.model.DayView
-import dev.practicejournal.core.days.model.GoalDay
 import dev.practicejournal.core.days.model.GoalGroup
 import dev.practicejournal.navigation.DAY_DATE_ARG
 import java.time.LocalDate
@@ -34,7 +33,6 @@ data class DayUiState(
     val total: Int = 0,
     /** In edit mode, the ring and the ticks follow the boxes, not what's saved. */
     val groups: List<GoalGroup> = emptyList(),
-    val untick: UntickState? = null,
     /** Non-null in edit mode (spec §3.2): each box's text by goal id. */
     val drafts: Map<Long, String>? = null,
     /** In edit mode, whether any box differs from what's saved. */
@@ -47,12 +45,8 @@ data class DayUiState(
     val editing: Boolean get() = drafts != null
 }
 
-/** The open untick dialog. Nothing is saved until it's confirmed. */
-data class UntickState(val goal: GoalDay, val error: Boolean = false)
-
 class DayViewModel(private val date: LocalDate, private val days: DaysRepository) : ViewModel() {
 
-    private val untick = MutableStateFlow<UntickState?>(null)
     private val edit = MutableStateFlow<CountEdit?>(null)
     private val quick = MutableStateFlow<QuickEdit?>(null)
 
@@ -67,7 +61,7 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
     private data class Saved(val day: DayView, val celebration: Int)
 
     val state: StateFlow<DayUiState> =
-        combine(saved, days.today, untick, edit, quick) { (saved, celebration), today, untick, edit, quick ->
+        combine(saved, days.today, edit, quick) { (saved, celebration), today, edit, quick ->
             val day = when {
                 edit != null -> saved.withCounts(edit.counts)
                 quick != null -> saved.withCounts(mapOf(quick.goalId to quick.count))
@@ -80,7 +74,6 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
                 met = day.met,
                 total = day.total,
                 groups = day.groups,
-                untick = untick,
                 drafts = edit?.drafts,
                 hasChanges = edit?.hasChanges == true,
                 quick = quick,
@@ -148,19 +141,7 @@ class DayViewModel(private val date: LocalDate, private val days: DaysRepository
     }
 
     fun onUntick(goalId: Long) {
-        untick.value = state.value.groups.flatMap { it.goals }.firstOrNull { it.goalId == goalId }?.let(::UntickState)
-    }
-
-    fun onUntickConfirm(text: String) {
-        val open = untick.value ?: return
-        viewModelScope.launch {
-            val saved = days.untick(date, open.goal.goalId, text)
-            untick.update { if (saved) null else it?.copy(error = true) }
-        }
-    }
-
-    fun onUntickCancel() {
-        untick.value = null
+        viewModelScope.launch { days.untick(date, goalId) }
     }
 
     companion object {

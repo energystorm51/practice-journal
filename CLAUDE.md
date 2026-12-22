@@ -75,7 +75,7 @@ app/…/
 
 ## Product rules that are easy to get wrong
 
-- **Lotus** means every goal due that day has `count ≥ target`. Ticking a goal sets the count to the target, and unticking asks for the real count.
+- **Lotus** means every goal due that day has `count ≥ target`. Ticking a goal sets the count to the target, and unticking sets it to 0.
 - **Every goal applies every day.** A goal is due on date d if `startDate ≤ d < deletedDate`.
 - **A new goal, or a changed target, takes effect from today.** Past days keep their target through `goal_target` history.
 - **Deleting a goal** sets `deletedDate` to tomorrow if today's count for it is above 0 (complete or partial), so today keeps it; otherwise to today. Past records are kept. Deleted goals can't be restored.

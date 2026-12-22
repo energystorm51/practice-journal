@@ -128,19 +128,23 @@ class DaysRepositoryTest {
         assertEquals(0, countOf(a, "12-10"))
     }
 
-    @Test fun `unticking to a real count below the target`() = runTest {
-        days.tick(date("12-10"), a)
+    @Test fun `unticking sets the count to 0, even from above the target`() = runTest {
+        days.setCount(date("12-10"), a, "30")
 
-        assertTrue(days.untick(date("12-10"), a, "5"))
-        assertEquals(5, countOf(a, "12-10"))
+        days.untick(date("12-10"), a)
+
+        assertEquals(0, countOf(a, "12-10"))
     }
 
-    @Test fun `unticking to the target or more is refused`() = runTest {
-        days.tick(date("12-10"), a)
+    @Test fun `unticking a past day leaves the other days and goals alone`() = runTest {
+        completeDay("12-08")
+        completeDay("12-09")
 
-        assertFalse(days.untick(date("12-10"), a, "21"))
-        assertFalse(days.untick(date("12-10"), a, "x"))
-        assertEquals(21, countOf(a, "12-10"))
+        days.untick(date("12-08"), a)
+
+        assertEquals(0, countOf(a, "12-08"))
+        assertTrue(countOf(b, "12-08") > 0)
+        assertEquals(21, countOf(a, "12-09"))
     }
 
     @Test fun `the month view`() = runTest {

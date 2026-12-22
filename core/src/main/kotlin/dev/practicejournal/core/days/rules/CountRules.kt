@@ -18,6 +18,3 @@ internal fun parseTyped(text: String): Int? {
     if (!trimmed.all { it in '0'..'9' }) return null
     return trimmed.toIntOrNull()?.takeIf { it <= MAX_COUNT }
 }
-
-/** Unticking asks for the real count, which must be below the target (spec §3.2). */
-internal fun untickAllowed(n: Int, target: Int): Boolean = n in 0 until target
