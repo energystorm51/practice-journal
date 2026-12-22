@@ -19,6 +19,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,8 +74,8 @@ private val CountBoxFocusedBorder = 2.dp
  * the screen takes the focus back (see [FocusHolder]).
  *
  * Quick edit: [onDoubleTap], when given, opens a box on this row alone. While it's open
- * [undoTo] is the saved count, and the checkbox gives way to ↶ and that count ([onUndo]); the
- * box takes the focus as it opens. [locked] disables the checkbox while another row is open.
+ * [undoTo] is the saved count, and the checkbox gives way to ↶ and that count ([onUndo]), then
+ * a ✓ that saves like the Done key ([onDone]); the box takes the focus as it opens. [locked] disables the checkbox while another row is open.
  */
 @Composable
 fun CountRow(
@@ -138,7 +139,11 @@ fun CountRow(
             color = AppTheme.colors.textSecondary,
         )
         if (undoTo != null) {
-            UndoButton(undoTo, onUndo)
+            // One group, so the row's own spacing doesn't take room from the name.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                UndoButton(undoTo, onUndo)
+                SaveButton(onDone)
+            }
             return@Row
         }
         Checkbox(
@@ -183,6 +188,18 @@ private fun UndoButton(saved: Int, onUndo: () -> Unit) {
             style = AppTheme.type.label,
             color = AppTheme.colors.textSecondary,
             modifier = Modifier.padding(start = AppTheme.spacing.xs),
+        )
+    }
+}
+
+/** Quick edit's ✓, where the checkbox was: saves the typed count, like the keyboard's Done key. */
+@Composable
+private fun SaveButton(onSave: () -> Unit) {
+    IconButton(onClick = onSave) {
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = stringResource(R.string.common_save),
+            tint = AppTheme.colors.accentText,
         )
     }
 }

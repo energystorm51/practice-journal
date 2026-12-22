@@ -218,6 +218,17 @@ class CountRowTest {
         compose.onNodeWithTag(CHECKBOX_TAG).assertIsOn()
     }
 
+    @Test fun `the tick beside undo saves the quick edit`() {
+        showQuick(7)
+        compose.onNodeWithTag(COUNT_TEXT_TAG).performTouchInput { doubleClick() }
+        compose.onNodeWithTag(COUNT_BOX_TAG).performTextReplacement("30")
+        compose.onNodeWithTag(UNDO_TAG).assertExists()
+        compose.onNodeWithContentDescription("保存").performClick()
+        compose.onNodeWithTag(COUNT_BOX_TAG).assertDoesNotExist()
+        compose.onNodeWithTag(COUNT_TEXT_TAG).assertTextEquals("30")
+        compose.onNodeWithTag(CHECKBOX_TAG).assertIsOn()
+    }
+
     @OptIn(ExperimentalTestApi::class)
     @Test fun `TalkBack can open the box without a double-tap`() {
         showQuick(7)
